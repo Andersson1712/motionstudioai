@@ -4,7 +4,8 @@
  * de renderizar.
  */
 
-export type PlanSky = "sunset" | "storm" | "night" | "divine";
+/** Moods del cielo: cada pack declara los suyos. */
+export type PlanSky = "sunset" | "storm" | "night" | "divine" | "day" | "dusk" | "room";
 export type PlanTransition = "cut" | "fade" | "zoom";
 
 /** Personajes del kit. */
@@ -58,7 +59,8 @@ export type PlanItem =
   | { t: "cite"; at?: number; text: string }
   | { t: "bignum"; at?: number; value: string; color?: string; strike?: number }
   | { t: "quote"; at?: number; lines: [string, number][][]; color?: string }
-  | { t: "text"; at?: number; text: string; x?: number; y?: number; size?: number; color?: string };
+  | { t: "text"; at?: number; text: string; x?: number; y?: number; size?: number; color?: string }
+  | { t: "bubble"; at?: number; text: string; x?: number; y?: number; color?: string };
 
 export type PlanScene = {
   /** Segundos absolutos del video. */
@@ -95,6 +97,8 @@ export type PlanCard = {
 
 export type Plan = {
   title: string;
+  /** Pack visual que interpreta escenas y personajes. */
+  pack?: "religion" | "cartoon";
   /** Duración total en segundos; la fija el audio de voz. */
   duration: number;
   /** Ruta dentro de public/, por ejemplo "videos/<slug>/voz.wav". */

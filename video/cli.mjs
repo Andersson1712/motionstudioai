@@ -24,6 +24,7 @@ import {
 import path from "node:path";
 import { validatePlan, writePlan, writeScript } from "./lib/plan-build.mjs";
 import { checkPlan, checkStills, formatProblems } from "./lib/qc.mjs";
+import { DEFAULT_PACK, PACK_NAMES } from "./packs.mjs";
 import { synthesize } from "./lib/voice.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
@@ -75,13 +76,13 @@ const read = (file, what) => {
 
 // ---------- pasos ----------
 
-async function stepScript(topic, hints) {
+async function stepScript(topic, hints, pack = DEFAULT_PACK) {
   if (!topic) throw new Error('Falta --topic (por ejemplo --topic "Matusalén y el diluvio").');
   const slug = slugify(topic);
   const p = paths(slug);
   makeDirs(p);
   console.log(`Guion para: ${topic}`);
-  const script = await writeScript(topic, hints);
+  const script = await writeScript(topic, hints, pack);
   writeFileSync(p.script, script + "\n");
   const words = script.split(/\s+/).filter(Boolean).length;
   console.log(`\n${script}\n\n${words} palabras (~${(words / 150).toFixed(1)} min de voz)`);
@@ -110,6 +111,7 @@ function readDuration(p) {
 }
 
 async function stepPlan(slug, opts = {}) {
+  const pack = opts.pack ?? DEFAULT_PACK;
   const p = paths(slug);
   const script = read(p.script, "script.txt").trim();
   if (existsSync(p.plan) && !opts.force) {
@@ -121,8 +123,10 @@ async function stepPlan(slug, opts = {}) {
   }
   const duration = readDuration(p);
   console.log(`Pidiendo plan de escenas a la IA (${duration.toFixed(1)} s de audio)…`);
-  const { scenes, keywords, cards } = await writePlan(script, duration);
+  console.log(`Pack visual: ${pack}`);
+  const { scenes, keywords, cards } = await writePlan(script, duration, pack);
   const plan = {
+    pack,
     title: script
       .split(/(?<=[.!?])\s/)[0]
       .replace(/\s+/g, " ")
@@ -170,7 +174,7 @@ async function stepStills(slug, timesArg) {
         "-i",
         listFile,
         "-vf",
-        `scale=270:-1,tile=${cols}x${rows}`,
+        `scale=320:568,tile=${cols}x${rows}`,
         "-frames:v",
         "1",
         p.sheet,
@@ -218,10 +222,10 @@ async function stepRender(slug, opts = {}) {
   return p.video;
 }
 
-async function stepRun(topic, hints) {
-  const slug = await stepScript(topic, hints);
+async function stepRun(topic, hints, pack) {
+  const slug = await stepScript(topic, hints, pack);
   await stepVoice(slug);
-  await stepPlan(slug, { force: true });
+  await stepPlan(slug, { force: true, pack });
   await stepStills(slug);
   await stepRender(slug);
   console.log(
@@ -246,13 +250,13 @@ const slugOf = () => {
 try {
   switch (cmd) {
     case "script":
-      await stepScript(flag("topic"), flag("hints"));
+      await stepScript(flag("topic"), flag("hints"), flag("pack"));
       break;
     case "voice":
       await stepVoice(slugOf());
       break;
     case "plan":
-      await stepPlan(slugOf(), { force: args.includes("--force") });
+      await stepPlan(slugOf(), { force: args.includes("--force"), pack: flag("pack") });
       break;
     case "stills":
       await stepStills(slugOf(), flag("times"));
@@ -264,7 +268,7 @@ try {
       await stepRender(slugOf(), { force: args.includes("--force") });
       break;
     case "run":
-      await stepRun(flag("topic"), flag("hints"));
+      await stepRun(flag("topic"), flag("hints"), flag("pack"));
       break;
     default:
       console.log(
@@ -277,7 +281,9 @@ try {
           "  plan    [--slug x] [--force]               plan de escenas con IA",
           "  stills  [--slug x] [--times 1,3,6]         stills + hoja de contacto",
           "  check   [--slug x]                        compuerta de revisión (plan + stills)",
-          "  render  [--slug x]                         MP4 final",
+          "  render  [--slug x] [--force]              MP4 final",
+          "",
+          `  --pack: ${PACK_NAMES.join(" | ")} (por defecto ${DEFAULT_PACK})`,
         ].join("\n"),
       );
   }

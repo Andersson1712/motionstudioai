@@ -1,0 +1,111 @@
+/**
+ * Tests de la normalización del plan: la IA no puede romper el render con una forma inesperada.
+ * Ejecutar: node --test video/lib/plan-build.test.mjs
+ */
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import { validatePlan } from "./plan-build.mjs";
+
+const duration = 4;
+const captions = [{ text: "hola", startMs: 0, endMs: 4000 }];
+
+function planWith(items) {
+  return {
+    keywords: ["hola"],
+    scenes: [
+      {
+        from: 0,
+        to: 4,
+        sky: "day",
+        figure: { kind: "hero", pose: "idle", x: 540, y: 1440 },
+        items,
+      },
+    ],
+  };
+}
+
+test("un counter con text y sin value se normaliza a value", () => {
+  const plan = validatePlan(
+    planWith([{ t: "counter", text: "450 nm", at: 1 }]),
+    duration,
+    "cartoon",
+  );
+  const item = plan.scenes[0].items[0];
+  assert.equal(item.value, "450 nm");
+});
+
+test("un quote con text y sin lines se convierte en una línea", () => {
+  const plan = validatePlan(
+    planWith([{ t: "quote", text: "no está pintado de azul" }]),
+    duration,
+    "cartoon",
+  );
+  const item = plan.scenes[0].items[0];
+  assert.ok(Array.isArray(item.lines), "se esperaban lines");
+  assert.equal(item.lines[0][0][0], "no está pintado de azul");
+});
+
+test("un quote ya formado conserva sus líneas", () => {
+  const lines = [[["uno", 1]], [["dos", 2]]];
+  const plan = validatePlan(planWith([{ t: "quote", lines }]), duration, "cartoon");
+  assert.deepEqual(plan.scenes[0].items[0].lines, lines);
+});
+
+test("un elemento sin texto se descarta en vez de romper el render", () => {
+  const plan = validatePlan(
+    planWith([{ t: "name" }, { t: "text", text: "ok" }]),
+    duration,
+    "cartoon",
+  );
+  assert.equal(plan.scenes[0].items.length, 1);
+  assert.equal(plan.scenes[0].items[0].text, "ok");
+});
+
+test("un tipo de elemento desconocido es un error", () => {
+  assert.throws(
+    () => validatePlan(planWith([{ t: "inventado", text: "x" }]), duration, "cartoon"),
+    /elemento desconocido/,
+  );
+});
+
+test("un decorado del otro pack se descarta", () => {
+  const plan = validatePlan(
+    {
+      keywords: [],
+      scenes: [
+        {
+          from: 0,
+          to: 4,
+          sky: "day",
+          figure: { kind: "hero" },
+          sets: [{ t: "ark" }, { t: "tree" }],
+        },
+      ],
+    },
+    duration,
+    "cartoon",
+  );
+  assert.deepEqual(
+    plan.scenes[0].sets.map((s) => s.t),
+    ["tree"],
+  );
+});
+
+test("un cielo del otro pack cae al primero del pack", () => {
+  const plan = validatePlan(
+    { keywords: [], scenes: [{ from: 0, to: 4, sky: "divine", figure: { kind: "hero" } }] },
+    duration,
+    "cartoon",
+  );
+  assert.equal(plan.scenes[0].sky, "day");
+});
+
+test("un personaje del otro pack cae al primero del pack", () => {
+  const plan = validatePlan(
+    { keywords: [], scenes: [{ from: 0, to: 4, sky: "day", figure: { kind: "elder" } }] },
+    duration,
+    "cartoon",
+  );
+  assert.equal(plan.scenes[0].figures[0].kind, "hero");
+});

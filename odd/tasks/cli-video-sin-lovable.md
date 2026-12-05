@@ -115,3 +115,10 @@ Feature branch: `feat/cli-video-sin-lovable` · Entrega en work-unit commits · 
 - **L16** (orden acordado) — «ok trabaja en ese orden»: primero terminar el animado narrativo (pack
   2D cartoon + compuerta de revisión), después el explicativo animado, y al final el de video real
   con persona. La compuerta va primero porque sirve para los tres.
+- **L17** (packs de estilo) — `video/packs.mjs` declara cielos, personajes, poses, decorados y topes de
+  coordenadas por pack, y el prompt se arma desde ahí: la IA solo puede elegir lo que el pack ofrece.
+  Es la traducción de la "skill" de la referencia a este programa. Packs: `religion` y `cartoon`.
+- **L18** (defectos que descubrió la revisión visual del pack cartoon) — fondo que no cubría el paneo,
+  contador con estilo del otro pack, tarjetas de capítulo por debajo de los subtítulos y un `quote` sin
+  `lines` que rompía el render. Los cuatro corregidos; el último además con normalización por tipo y
+  tests propios en `video/lib/plan-build.test.mjs`.
