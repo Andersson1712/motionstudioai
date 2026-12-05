@@ -9,19 +9,40 @@ export const GOLD = "#ffcf5a";
 export const RED = "#ff4458";
 const rad = (a: number) => (a * Math.PI) / 180;
 
-const Stars: React.FC<{ n?: number; maxY?: number; k?: number }> = ({ n = 90, maxY = H, k = 0.6 }) => {
+const Stars: React.FC<{ n?: number; maxY?: number; k?: number }> = ({
+  n = 90,
+  maxY = H,
+  k = 0.6,
+}) => {
   const f = useCurrentFrame();
   return (
     <g>
       {Array.from({ length: n }, (_, i) => {
         const tw = 0.35 + 0.65 * Math.abs(Math.sin(f / (18 + random(`st${i}`) * 40) + i));
-        return <circle key={i} cx={random(`sx${i}`) * W} cy={random(`sy${i}`) * maxY} r={1.2 + random(`sr${i}`) * 2.2} fill="#fff" opacity={k * tw} />;
+        return (
+          <circle
+            key={i}
+            cx={random(`sx${i}`) * W}
+            cy={random(`sy${i}`) * maxY}
+            r={1.2 + random(`sr${i}`) * 2.2}
+            fill="#fff"
+            opacity={k * tw}
+          />
+        );
       })}
     </g>
   );
 };
 
-const Rays: React.FC<{ cx: number; cy: number; n?: number; k?: number; color?: string; spin?: number; w?: number }> = ({ cx, cy, n = 16, k = 0.08, color = "#fff", spin = 0.08, w = 3.6 }) => {
+const Rays: React.FC<{
+  cx: number;
+  cy: number;
+  n?: number;
+  k?: number;
+  color?: string;
+  spin?: number;
+  w?: number;
+}> = ({ cx, cy, n = 16, k = 0.08, color = "#fff", spin = 0.08, w = 3.6 }) => {
   const f = useCurrentFrame();
   return (
     <g opacity={k}>
@@ -37,7 +58,11 @@ const Rays: React.FC<{ cx: number; cy: number; n?: number; k?: number; color?: s
 // ---------- Escenarios (todos en coordenadas 1080x1920, se dibujan dentro de <Cam>) ----------
 export const FLOOR = { brick: 1500, sunset: 1430, temple: 1470, rays: 1500, night: 1400 };
 
-export const Brick: React.FC<{ spot?: number; warm?: number; redGlow?: number }> = ({ spot = 1, warm = 0, redGlow = 0 }) => {
+export const Brick: React.FC<{ spot?: number; warm?: number; redGlow?: number }> = ({
+  spot = 1,
+  warm = 0,
+  redGlow = 0,
+}) => {
   const id = useUid("br");
   const bh = 60;
   const bw = 150;
@@ -47,7 +72,17 @@ export const Brick: React.FC<{ spot?: number; warm?: number; redGlow?: number }>
       {Array.from({ length: 36 }, (_, r) =>
         Array.from({ length: 11 }, (_, c) => {
           const t = random(`b${r}-${c}`);
-          return <rect key={`${r}-${c}`} x={c * bw - (r % 2 ? bw / 2 : 0) - 150 + 3} y={r * bh - 120 + 3} width={bw - 6} height={bh - 6} rx={3} fill={`rgb(${72 + t * 24},${50 + t * 16},${40 + t * 12})`} />;
+          return (
+            <rect
+              key={`${r}-${c}`}
+              x={c * bw - (r % 2 ? bw / 2 : 0) - 150 + 3}
+              y={r * bh - 120 + 3}
+              width={bw - 6}
+              height={bh - 6}
+              rx={3}
+              fill={`rgb(${72 + t * 24},${50 + t * 16},${40 + t * 12})`}
+            />
+          );
         }),
       )}
       <defs>
@@ -67,15 +102,44 @@ export const Brick: React.FC<{ spot?: number; warm?: number; redGlow?: number }>
       </defs>
       <rect x={-200} y={-200} width={W + 400} height={H + 400} fill={`url(#${id}v)`} />
       <polygon points="440,-200 640,-200 840,1520 240,1520" fill={`url(#${id}c)`} opacity={spot} />
-      {redGlow > 0 && <rect x={-200} y={-200} width={W + 400} height={H + 400} fill={`url(#${id}r)`} opacity={redGlow} />}
+      {redGlow > 0 && (
+        <rect
+          x={-200}
+          y={-200}
+          width={W + 400}
+          height={H + 400}
+          fill={`url(#${id}r)`}
+          opacity={redGlow}
+        />
+      )}
       <rect x={-200} y={FLOOR.brick} width={W + 400} height={700} fill="#0d0907" opacity={0.82} />
-      <ellipse cx={540} cy={FLOOR.brick + 8} rx={310} ry={46} fill="#ffe6b0" opacity={0.13 * spot} />
-      {warm > 0 && <rect x={-200} y={-200} width={W + 400} height={H + 400} fill="#ffb347" opacity={0.1 * warm} />}
+      <ellipse
+        cx={540}
+        cy={FLOOR.brick + 8}
+        rx={310}
+        ry={46}
+        fill="#ffe6b0"
+        opacity={0.13 * spot}
+      />
+      {warm > 0 && (
+        <rect
+          x={-200}
+          y={-200}
+          width={W + 400}
+          height={H + 400}
+          fill="#ffb347"
+          opacity={0.1 * warm}
+        />
+      )}
     </g>
   );
 };
 
-export const Sunset: React.FC<{ dark?: number; rays?: number; sun?: number }> = ({ dark = 0, rays = 1, sun = 1 }) => {
+export const Sunset: React.FC<{ dark?: number; rays?: number; sun?: number }> = ({
+  dark = 0,
+  rays = 1,
+  sun = 1,
+}) => {
   const id = useUid("ss");
   const sx = 540;
   const sy = 1065;
@@ -108,23 +172,50 @@ export const Sunset: React.FC<{ dark?: number; rays?: number; sun?: number }> = 
       <Rays cx={sx} cy={sy} k={0.09 * rays} />
       <circle cx={sx} cy={sy} r={380 * sun} fill={`url(#${id}g)`} />
       <circle cx={sx} cy={sy} r={60} fill="#fff4d0" />
-      <path d="M-300,1040 Q180,975 360,1030 T720,1020 T1380,1000 L1380,1100 L-300,1100Z" fill="#4a2a74" />
+      <path
+        d="M-300,1040 Q180,975 360,1030 T720,1020 T1380,1000 L1380,1100 L-300,1100Z"
+        fill="#4a2a74"
+      />
       <path d="M-300,1072 Q260,1030 520,1076 T1380,1060 L1380,1100 L-300,1100Z" fill="#3a2160" />
       <rect x={-300} y={1094} width={W + 600} height={130} fill={`url(#${id}sea)`} />
       {Array.from({ length: 7 }, (_, i) => (
-        <rect key={i} x={sx - (150 - i * 16)} y={1104 + i * 16} width={(150 - i * 16) * 2} height={4} rx={2} fill="#ffd9a0" opacity={0.55 - i * 0.06} />
+        <rect
+          key={i}
+          x={sx - (150 - i * 16)}
+          y={1104 + i * 16}
+          width={(150 - i * 16) * 2}
+          height={4}
+          rx={2}
+          fill="#ffd9a0"
+          opacity={0.55 - i * 0.06}
+        />
       ))}
-      <path d="M-300,1218 Q270,1196 540,1212 T1380,1206 L1380,2200 L-300,2200Z" fill={`url(#${id}sand)`} />
+      <path
+        d="M-300,1218 Q270,1196 540,1212 T1380,1206 L1380,2200 L-300,2200Z"
+        fill={`url(#${id}sand)`}
+      />
       {Array.from({ length: 70 }, (_, i) => (
-        <circle key={i} cx={random(`sd${i}`) * W} cy={1240 + random(`sdy${i}`) * 650} r={1.5 + random(`sdr${i}`) * 2} fill="#2a180c" opacity={0.35} />
+        <circle
+          key={i}
+          cx={random(`sd${i}`) * W}
+          cy={1240 + random(`sdy${i}`) * 650}
+          r={1.5 + random(`sdr${i}`) * 2}
+          fill="#2a180c"
+          opacity={0.35}
+        />
       ))}
-      {dark > 0 && <rect x={-300} y={-300} width={W + 600} height={H + 600} fill="#08061c" opacity={dark} />}
+      {dark > 0 && (
+        <rect x={-300} y={-300} width={W + 600} height={H + 600} fill="#08061c" opacity={dark} />
+      )}
     </g>
   );
 };
 
 // Noche: mar con luna (sea) o desierto con dunas (dunes) o colina (hill)
-export const Night: React.FC<{ ground?: "sea" | "dunes" | "hill"; moon?: [number, number] }> = ({ ground = "sea", moon = [780, 620] }) => {
+export const Night: React.FC<{ ground?: "sea" | "dunes" | "hill"; moon?: [number, number] }> = ({
+  ground = "sea",
+  moon = [780, 620],
+}) => {
   const id = useUid("nt");
   const f = useCurrentFrame();
   const hz = ground === "sea" ? 1250 : 1300;
@@ -152,33 +243,79 @@ export const Night: React.FC<{ ground?: "sea" | "dunes" | "hill"; moon?: [number
       {ground === "sea" && (
         <>
           <rect x={-300} y={hz} width={W + 600} height={1000} fill={`url(#${id}w)`} />
-          <path d={`M-300,${hz} Q-150,${hz - 8} 0,${hz} T300,${hz} T600,${hz} T900,${hz} T1200,${hz} T1500,${hz}`} stroke="#5d8fd6" strokeWidth={5} fill="none" transform={`translate(${(f * 1.2) % 300 - 300},0)`} />
+          <path
+            d={`M-300,${hz} Q-150,${hz - 8} 0,${hz} T300,${hz} T600,${hz} T900,${hz} T1200,${hz} T1500,${hz}`}
+            stroke="#5d8fd6"
+            strokeWidth={5}
+            fill="none"
+            transform={`translate(${((f * 1.2) % 300) - 300},0)`}
+          />
           {Array.from({ length: 8 }, (_, i) => (
-            <rect key={i} x={moon[0] - (110 - i * 11)} y={hz - 150 + i * 18} width={(110 - i * 11) * 2} height={4} rx={2} fill="#cfe0ff" opacity={0.4 - i * 0.04} />
+            <rect
+              key={i}
+              x={moon[0] - (110 - i * 11)}
+              y={hz - 150 + i * 18}
+              width={(110 - i * 11) * 2}
+              height={4}
+              rx={2}
+              fill="#cfe0ff"
+              opacity={0.4 - i * 0.04}
+            />
           ))}
           {Array.from({ length: 30 }, (_, i) => (
-            <circle key={i} cx={random(`bx${i}`) * W} cy={hz + 100 + ((random(`by${i}`) * 700 - f * (0.6 + random(`bv${i}`))) % 700 + 700) % 700} r={3 + random(`br${i}`) * 5} fill="none" stroke="#8fb6f0" strokeWidth={1.5} opacity={0.35} />
+            <circle
+              key={i}
+              cx={random(`bx${i}`) * W}
+              cy={
+                hz +
+                100 +
+                ((((random(`by${i}`) * 700 - f * (0.6 + random(`bv${i}`))) % 700) + 700) % 700)
+              }
+              r={3 + random(`br${i}`) * 5}
+              fill="none"
+              stroke="#8fb6f0"
+              strokeWidth={1.5}
+              opacity={0.35}
+            />
           ))}
         </>
       )}
       {ground === "dunes" && (
         <>
-          <path d={`M-300,${hz} Q200,${hz - 80} 500,${hz - 10} T1380,${hz - 30} L1380,2300 L-300,2300Z`} fill="#3a2f52" />
-          <path d={`M-300,${hz + 80} Q300,${hz + 20} 640,${hz + 90} T1380,${hz + 60} L1380,2300 L-300,2300Z`} fill="#2a2140" />
-          <path d={`M-300,${hz + 230} Q400,${hz + 180} 800,${hz + 240} T1380,${hz + 220} L1380,2300 L-300,2300Z`} fill="#1b152c" />
+          <path
+            d={`M-300,${hz} Q200,${hz - 80} 500,${hz - 10} T1380,${hz - 30} L1380,2300 L-300,2300Z`}
+            fill="#3a2f52"
+          />
+          <path
+            d={`M-300,${hz + 80} Q300,${hz + 20} 640,${hz + 90} T1380,${hz + 60} L1380,2300 L-300,2300Z`}
+            fill="#2a2140"
+          />
+          <path
+            d={`M-300,${hz + 230} Q400,${hz + 180} 800,${hz + 240} T1380,${hz + 220} L1380,2300 L-300,2300Z`}
+            fill="#1b152c"
+          />
         </>
       )}
       {ground === "hill" && (
         <>
-          <path d={`M-300,${hz} Q300,${hz - 90} 700,${hz - 20} T1380,${hz - 40} L1380,2300 L-300,2300Z`} fill="#1d2f3a" />
-          <path d={`M-300,${hz + 140} Q350,${hz + 70} 760,${hz + 130} T1380,${hz + 110} L1380,2300 L-300,2300Z`} fill="#13222b" />
+          <path
+            d={`M-300,${hz} Q300,${hz - 90} 700,${hz - 20} T1380,${hz - 40} L1380,2300 L-300,2300Z`}
+            fill="#1d2f3a"
+          />
+          <path
+            d={`M-300,${hz + 140} Q350,${hz + 70} 760,${hz + 130} T1380,${hz + 110} L1380,2300 L-300,2300Z`}
+            fill="#13222b"
+          />
         </>
       )}
     </g>
   );
 };
 
-export const BlueRays: React.FC<{ glow?: number; ground?: boolean }> = ({ glow = 1, ground = true }) => {
+export const BlueRays: React.FC<{ glow?: number; ground?: boolean }> = ({
+  glow = 1,
+  ground = true,
+}) => {
   const id = useUid("blr");
   return (
     <g>
@@ -250,7 +387,14 @@ export const Temple: React.FC = () => {
       <path d="M300,1470 L300,900 Q540,640 780,900 L780,1470Z" fill="#141c3e" />
       <g clipPath="none">
         {Array.from({ length: 30 }, (_, i) => (
-          <circle key={i} cx={320 + random(`ts${i}`) * 440} cy={850 + random(`tsy${i}`) * 600} r={1.5 + random(`tsr${i}`) * 1.5} fill="#fff" opacity={0.4} />
+          <circle
+            key={i}
+            cx={320 + random(`ts${i}`) * 440}
+            cy={850 + random(`tsy${i}`) * 600}
+            r={1.5 + random(`tsr${i}`) * 1.5}
+            fill="#fff"
+            opacity={0.4}
+          />
         ))}
       </g>
       <Col x={200} />
@@ -258,7 +402,10 @@ export const Temple: React.FC = () => {
       <circle cx={540} cy={640} r={260 * fl} fill={`url(#${id}l)`} />
       <line x1={540} y1={400} x2={540} y2={620} stroke="#3a2414" strokeWidth={4} />
       <path d="M505,622 Q540,660 575,622Z" fill="#8a5a2a" />
-      <path d={`M540,${618 - 34 * fl} Q558,600 540,618 Q522,600 540,${618 - 34 * fl}Z`} fill="#ffcf6a" />
+      <path
+        d={`M540,${618 - 34 * fl} Q558,600 540,618 Q522,600 540,${618 - 34 * fl}Z`}
+        fill="#ffcf6a"
+      />
       <rect x={-300} y={1470} width={W + 600} height={800} fill="#22150b" />
     </g>
   );
@@ -267,13 +414,55 @@ export const Temple: React.FC = () => {
 // ---------- Personajes ----------
 export type Kind = "noah" | "man" | "jesus" | "david" | "pedro" | "shadow" | "crowd1" | "crowd2";
 export type Pose = "idle" | "raise" | "point" | "cross" | "pray" | "chest" | "cup" | "plant";
-type Look = { robe: string; robe2: string; sash: string; skin: string; hair: string; beard?: string; halo?: boolean; crown?: boolean; bald?: boolean };
+type Look = {
+  robe: string;
+  robe2: string;
+  sash: string;
+  skin: string;
+  hair: string;
+  beard?: string;
+  halo?: boolean;
+  crown?: boolean;
+  bald?: boolean;
+};
 const LOOK: Record<Kind, Look> = {
-  noah: { robe: "#8b5a36", robe2: "#6c4226", sash: "#3f6fd8", skin: "#e8b48c", hair: "#f1eee8", beard: "#f1eee8", bald: true },
+  noah: {
+    robe: "#8b5a36",
+    robe2: "#6c4226",
+    sash: "#3f6fd8",
+    skin: "#e8b48c",
+    hair: "#f1eee8",
+    beard: "#f1eee8",
+    bald: true,
+  },
   man: { robe: "#f0e8dd", robe2: "#d6ccbf", sash: "#3f6fd8", skin: "#e8b48c", hair: "#5a3a22" },
-  jesus: { robe: "#f7f4ee", robe2: "#dcd8cf", sash: "#c8323a", skin: "#d9a27a", hair: "#4a2c18", beard: "#4a2c18", halo: true },
-  david: { robe: "#6a3fa0", robe2: "#52307f", sash: "#e0b040", skin: "#d9a27a", hair: "#6a3a1a", beard: "#6a3a1a", crown: true },
-  pedro: { robe: "#2f7f66", robe2: "#235f4c", sash: "#d8b34a", skin: "#e0aa80", hair: "#a8a8a8", beard: "#bdbdbd", bald: true },
+  jesus: {
+    robe: "#f7f4ee",
+    robe2: "#dcd8cf",
+    sash: "#c8323a",
+    skin: "#d9a27a",
+    hair: "#4a2c18",
+    beard: "#4a2c18",
+    halo: true,
+  },
+  david: {
+    robe: "#6a3fa0",
+    robe2: "#52307f",
+    sash: "#e0b040",
+    skin: "#d9a27a",
+    hair: "#6a3a1a",
+    beard: "#6a3a1a",
+    crown: true,
+  },
+  pedro: {
+    robe: "#2f7f66",
+    robe2: "#235f4c",
+    sash: "#d8b34a",
+    skin: "#e0aa80",
+    hair: "#a8a8a8",
+    beard: "#bdbdbd",
+    bald: true,
+  },
   shadow: { robe: "#262438", robe2: "#1b1a2a", sash: "#262438", skin: "#3a3650", hair: "#1a1828" },
   crowd1: { robe: "#b46a3c", robe2: "#94542e", sash: "#e6d2a8", skin: "#d9a27a", hair: "#3a2414" },
   crowd2: { robe: "#5a6fa8", robe2: "#465788", sash: "#e6d2a8", skin: "#c99068", hair: "#2a1a10" },
@@ -292,9 +481,34 @@ const ARMS: Record<Pose, [number, number, number, number]> = {
 };
 
 export const Person: React.FC<{
-  x: number; y: number; s?: number; kind?: Kind; pose?: Pose; eyes?: "open" | "closed" | "half";
-  flip?: boolean; tilt?: number; back?: boolean; glow?: number; walk?: number; cup?: boolean; op?: number;
-}> = ({ x, y, s = 1, kind = "man", pose = "idle", eyes = "open", flip, tilt = 0, back, glow = 0, walk = 0, cup, op = 1 }) => {
+  x: number;
+  y: number;
+  s?: number;
+  kind?: Kind;
+  pose?: Pose;
+  eyes?: "open" | "closed" | "half";
+  flip?: boolean;
+  tilt?: number;
+  back?: boolean;
+  glow?: number;
+  walk?: number;
+  cup?: boolean;
+  op?: number;
+}> = ({
+  x,
+  y,
+  s = 1,
+  kind = "man",
+  pose = "idle",
+  eyes = "open",
+  flip,
+  tilt = 0,
+  back,
+  glow = 0,
+  walk = 0,
+  cup,
+  op = 1,
+}) => {
   const f = useCurrentFrame();
   const L = LOOK[kind];
   const id = useUid("ps");
@@ -302,8 +516,14 @@ export const Person: React.FC<{
   const bob = walk ? Math.abs(Math.sin(f / 5)) * -10 * walk : 0;
   const [al, ll, ar, lr] = ARMS[pose];
   const arm = (side: -1 | 1, a: number, len: number, key: string, front: boolean) => (
-    <g key={key} transform={`translate(${side * 60},-372) rotate(${a + (walk ? Math.sin(f / 5) * 10 * side * walk : 0)})`}>
-      <path d={`M-19,0 Q-23,${len / 2} -16,${len - 8} L16,${len - 8} Q23,${len / 2} 19,0 Z`} fill={front ? L.robe2 : L.robe2} />
+    <g
+      key={key}
+      transform={`translate(${side * 60},-372) rotate(${a + (walk ? Math.sin(f / 5) * 10 * side * walk : 0)})`}
+    >
+      <path
+        d={`M-19,0 Q-23,${len / 2} -16,${len - 8} L16,${len - 8} Q23,${len / 2} 19,0 Z`}
+        fill={front ? L.robe2 : L.robe2}
+      />
       {!back && <circle cx={0} cy={len} r={17} fill={L.skin} />}
       {cup && side === 1 && (
         <g transform={`translate(0,${len + 6}) rotate(${-a})`}>
@@ -317,11 +537,26 @@ export const Person: React.FC<{
   );
   const eye = (ex: number) =>
     eyes === "closed" ? (
-      <path key={ex} d={`M${ex - 9},-458 Q${ex},-450 ${ex + 9},-458`} stroke="#2a1a12" strokeWidth={4} fill="none" strokeLinecap="round" />
+      <path
+        key={ex}
+        d={`M${ex - 9},-458 Q${ex},-450 ${ex + 9},-458`}
+        stroke="#2a1a12"
+        strokeWidth={4}
+        fill="none"
+        strokeLinecap="round"
+      />
     ) : eyes === "half" ? (
       <g key={ex}>
         <ellipse cx={ex} cy={-456} rx={7} ry={3.5} fill="#2a1a12" />
-        <line x1={ex - 10} y1={-460} x2={ex + 10} y2={-460} stroke="#c98a64" strokeWidth={4} strokeLinecap="round" />
+        <line
+          x1={ex - 10}
+          y1={-460}
+          x2={ex + 10}
+          y2={-460}
+          stroke="#c98a64"
+          strokeWidth={4}
+          strokeLinecap="round"
+        />
       </g>
     ) : (
       <g key={ex}>
@@ -331,14 +566,19 @@ export const Person: React.FC<{
     );
   const shadowKind = kind === "shadow";
   return (
-    <g transform={`translate(${x},${y + bob}) scale(${(flip ? -1 : 1) * s},${s}) rotate(${tilt})`} opacity={op}>
+    <g
+      transform={`translate(${x},${y + bob}) scale(${(flip ? -1 : 1) * s},${s}) rotate(${tilt})`}
+      opacity={op}
+    >
       <defs>
         <radialGradient id={id}>
           <stop offset="0" stopColor={GOLD} stopOpacity={0.55} />
           <stop offset="1" stopColor={GOLD} stopOpacity={0} />
         </radialGradient>
       </defs>
-      {glow > 0 && <ellipse cx={0} cy={-280} rx={260} ry={380} fill={`url(#${id})`} opacity={glow} />}
+      {glow > 0 && (
+        <ellipse cx={0} cy={-280} rx={260} ry={380} fill={`url(#${id})`} opacity={glow} />
+      )}
       <ellipse cx={0} cy={4} rx={110} ry={18} fill="#000" opacity={0.3} />
       {L.halo && (
         <g>
@@ -349,19 +589,42 @@ export const Person: React.FC<{
       {/* brazo de atrás para poses cruzadas */}
       {(pose === "cross" || pose === "pray") && arm(-1, al, ll, "la", false)}
       <g transform={`scale(1,${br}) translate(0,${-(br - 1) * 0})`}>
-        <path d="M-64,-385 Q-96,-190 -108,0 L108,0 Q96,-190 64,-385 Q0,-404 -64,-385Z" fill={L.robe} />
+        <path
+          d="M-64,-385 Q-96,-190 -108,0 L108,0 Q96,-190 64,-385 Q0,-404 -64,-385Z"
+          fill={L.robe}
+        />
         {[-34, 0, 34].map((fx) => (
-          <path key={fx} d={`M${fx * 0.8},-200 L${fx * 1.25},-6`} stroke={L.robe2} strokeWidth={4} opacity={0.7} />
+          <path
+            key={fx}
+            d={`M${fx * 0.8},-200 L${fx * 1.25},-6`}
+            stroke={L.robe2}
+            strokeWidth={4}
+            opacity={0.7}
+          />
         ))}
         {!back && !shadowKind && <path d="M-60,-386 L-28,-388 L74,-206 L44,-194 Z" fill={L.sash} />}
-        {!shadowKind && <rect x={-82} y={-216} width={164} height={16} rx={7} fill={kind === "jesus" ? "#d9a640" : "#5e3a20"} />}
+        {!shadowKind && (
+          <rect
+            x={-82}
+            y={-216}
+            width={164}
+            height={16}
+            rx={7}
+            fill={kind === "jesus" ? "#d9a640" : "#5e3a20"}
+          />
+        )}
         <rect x={-16} y={-414} width={32} height={34} fill={L.skin} />
       </g>
       {pose !== "cross" && pose !== "pray" && arm(-1, al, ll, "la", true)}
       {arm(1, ar, lr, "ra", true)}
       {pose === "cross" && arm(-1, al, ll, "la2", true)}
       {/* cabeza */}
-      {kind === "jesus" && !back && <path d="M-64,-462 Q-74,-372 -56,-360 L56,-360 Q74,-372 64,-462 Q62,-528 0,-528 Q-62,-528 -64,-462Z" fill={L.hair} />}
+      {kind === "jesus" && !back && (
+        <path
+          d="M-64,-462 Q-74,-372 -56,-360 L56,-360 Q74,-372 64,-462 Q62,-528 0,-528 Q-62,-528 -64,-462Z"
+          fill={L.hair}
+        />
+      )}
       {shadowKind ? (
         <g>
           <path d="M-72,-400 Q-80,-540 0,-545 Q80,-540 72,-400 Z" fill="#1a1828" />
@@ -384,28 +647,71 @@ export const Person: React.FC<{
               <ellipse cx={50} cy={-448} rx={14} ry={28} fill={L.hair} />
             </>
           )}
-          {!L.bald && kind !== "jesus" && !back && <path d="M-59,-460 Q-57,-522 0,-524 Q57,-522 59,-460 Q42,-494 0,-492 Q-42,-494 -59,-460Z" fill={L.hair} />}
-          {kind === "jesus" && !back && <path d="M-58,-462 Q-50,-520 0,-522 Q50,-520 58,-462 Q30,-500 0,-500 Q-30,-500 -58,-462Z" fill={L.hair} />}
+          {!L.bald && kind !== "jesus" && !back && (
+            <path
+              d="M-59,-460 Q-57,-522 0,-524 Q57,-522 59,-460 Q42,-494 0,-492 Q-42,-494 -59,-460Z"
+              fill={L.hair}
+            />
+          )}
+          {kind === "jesus" && !back && (
+            <path
+              d="M-58,-462 Q-50,-520 0,-522 Q50,-520 58,-462 Q30,-500 0,-500 Q-30,-500 -58,-462Z"
+              fill={L.hair}
+            />
+          )}
           {L.crown && (
-            <path d="M-46,-500 L-46,-540 L-24,-516 L0,-548 L24,-516 L46,-540 L46,-500Z" fill="#f2c040" stroke="#b98a1a" strokeWidth={3} />
+            <path
+              d="M-46,-500 L-46,-540 L-24,-516 L0,-548 L24,-516 L46,-540 L46,-500Z"
+              fill="#f2c040"
+              stroke="#b98a1a"
+              strokeWidth={3}
+            />
           )}
           {!back && (
             <>
               {eye(-21)}
               {eye(21)}
-              <path d="M-31,-476 L-12,-479" stroke="#4a2e1c" strokeWidth={4} strokeLinecap="round" opacity={0.8} />
-              <path d="M12,-479 L31,-476" stroke="#4a2e1c" strokeWidth={4} strokeLinecap="round" opacity={0.8} />
+              <path
+                d="M-31,-476 L-12,-479"
+                stroke="#4a2e1c"
+                strokeWidth={4}
+                strokeLinecap="round"
+                opacity={0.8}
+              />
+              <path
+                d="M12,-479 L31,-476"
+                stroke="#4a2e1c"
+                strokeWidth={4}
+                strokeLinecap="round"
+                opacity={0.8}
+              />
               <path d="M-4,-445 Q0,-436 4,-445" stroke="#b97a56" strokeWidth={3} fill="none" />
               {L.beard ? (
                 <>
                   <path
-                    d={kind === "noah" ? "M-50,-448 Q-58,-360 0,-318 Q58,-360 50,-448 Q32,-410 0,-410 Q-32,-410 -50,-448Z" : "M-48,-448 Q-50,-392 0,-382 Q50,-392 48,-448 Q30,-418 0,-416 Q-30,-418 -48,-448Z"}
+                    d={
+                      kind === "noah"
+                        ? "M-50,-448 Q-58,-360 0,-318 Q58,-360 50,-448 Q32,-410 0,-410 Q-32,-410 -50,-448Z"
+                        : "M-48,-448 Q-50,-392 0,-382 Q50,-392 48,-448 Q30,-418 0,-416 Q-30,-418 -48,-448Z"
+                    }
                     fill={L.beard}
                   />
-                  <path d="M-22,-424 Q0,-434 22,-424" stroke={kind === "noah" ? "#d8d2c8" : "#2e1a0e"} strokeWidth={6} fill="none" strokeLinecap="round" />
+                  <path
+                    d="M-22,-424 Q0,-434 22,-424"
+                    stroke={kind === "noah" ? "#d8d2c8" : "#2e1a0e"}
+                    strokeWidth={6}
+                    fill="none"
+                    strokeLinecap="round"
+                  />
                 </>
               ) : (
-                <path d="M-12,-426 Q0,-418 12,-426" stroke="#8a4a3a" strokeWidth={4} fill="none" strokeLinecap="round" />
+                <path
+                  d="M-12,-426 Q0,-418 12,-426"
+                  stroke="#8a4a3a"
+                  strokeWidth={4}
+                  fill="none"
+                  strokeLinecap="round"
+                />
               )}
             </>
           )}
@@ -416,7 +722,12 @@ export const Person: React.FC<{
 };
 
 // ---------- Rayas de conteo en neón (el motivo del estilo) ----------
-export const Neon: React.FC<{ color?: string; children: React.ReactNode; k?: number; w?: number }> = ({ color = RED, children, k = 1, w = 7 }) => {
+export const Neon: React.FC<{
+  color?: string;
+  children: React.ReactNode;
+  k?: number;
+  w?: number;
+}> = ({ color = RED, children, k = 1, w = 7 }) => {
   const id = useUid("neon");
   return (
     <g opacity={k} fill="none">
@@ -425,7 +736,13 @@ export const Neon: React.FC<{ color?: string; children: React.ReactNode; k?: num
           <feGaussianBlur stdDeviation="8" />
         </filter>
       </defs>
-      <g stroke={color} strokeWidth={w * 2.6} strokeLinecap="round" filter={`url(#${id})`} opacity={0.85}>
+      <g
+        stroke={color}
+        strokeWidth={w * 2.6}
+        strokeLinecap="round"
+        filter={`url(#${id})`}
+        opacity={0.85}
+      >
         {children}
       </g>
       <g stroke={color} strokeWidth={w} strokeLinecap="round">
@@ -438,7 +755,13 @@ export const Neon: React.FC<{ color?: string; children: React.ReactNode; k?: num
   );
 };
 
-export const Tally: React.FC<{ x: number; y: number; n?: number; s?: number; rot?: number }> = ({ x, y, n = 5, s = 1, rot = 0 }) => (
+export const Tally: React.FC<{ x: number; y: number; n?: number; s?: number; rot?: number }> = ({
+  x,
+  y,
+  n = 5,
+  s = 1,
+  rot = 0,
+}) => (
   <g transform={`translate(${x},${y}) rotate(${rot}) scale(${s})`}>
     {Array.from({ length: Math.min(n, 4) }, (_, i) => (
       <line key={i} x1={-27 + i * 18} y1={-36} x2={-27 + i * 18} y2={36} />
@@ -449,8 +772,36 @@ export const Tally: React.FC<{ x: number; y: number; n?: number; s?: number; rot
 
 // Campo de rayas que se va llenando (p de 0 a 1). hi = índice de un grupo destacado en otro color.
 export const TallyField: React.FC<{
-  x0: number; y0: number; w: number; h: number; n: number; p: number; color?: string; seed?: string; k?: number; s?: number; hi?: number; hiColor?: string; hiK?: number; dim?: number;
-}> = ({ x0, y0, w, h, n, p, color = GOLD, seed = "tf", k = 1, s = 0.8, hi, hiColor = RED, hiK = 1, dim = 1 }) => {
+  x0: number;
+  y0: number;
+  w: number;
+  h: number;
+  n: number;
+  p: number;
+  color?: string;
+  seed?: string;
+  k?: number;
+  s?: number;
+  hi?: number;
+  hiColor?: string;
+  hiK?: number;
+  dim?: number;
+}> = ({
+  x0,
+  y0,
+  w,
+  h,
+  n,
+  p,
+  color = GOLD,
+  seed = "tf",
+  k = 1,
+  s = 0.8,
+  hi,
+  hiColor = RED,
+  hiK = 1,
+  dim = 1,
+}) => {
   const cols = Math.max(1, Math.round(w / (100 * s)));
   const rows = Math.ceil(n / cols);
   const shown = Math.floor(p * n);
@@ -466,7 +817,9 @@ export const TallyField: React.FC<{
   return (
     <g>
       <Neon color={color} k={k * dim} w={6 * s}>
-        {Array.from({ length: shown }, (_, i) => (i === hi ? null : <Tally key={i} {...pos(i)} s={s} />))}
+        {Array.from({ length: shown }, (_, i) =>
+          i === hi ? null : <Tally key={i} {...pos(i)} s={s} />,
+        )}
       </Neon>
       {hi !== undefined && hi < shown && (
         <Neon color={hiColor} k={k * hiK} w={7 * s}>
@@ -478,43 +831,113 @@ export const TallyField: React.FC<{
 };
 
 // ---------- Etiquetas del estilo ----------
-export const Cite: React.FC<{ x: number; y: number; text: string; delay?: number; size?: number }> = ({ x, y, text, delay = 0, size = 26 }) => {
+export const Cite: React.FC<{
+  x: number;
+  y: number;
+  text: string;
+  delay?: number;
+  size?: number;
+}> = ({ x, y, text, delay = 0, size = 26 }) => {
   const p = usePop(delay, 15);
   const w = text.length * size * 0.56 + size * 1.4;
   const h = size * 1.6;
   return (
     <g transform={`translate(${x},${y}) scale(${0.7 + 0.3 * p})`} opacity={Math.min(1, p * 1.5)}>
-      <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={h / 2} fill="#1a1208" stroke="#c99a3a" strokeWidth={2.5} />
-      <text x={0} y={size * 0.36} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={size} fill="#f3d58a">
+      <rect
+        x={-w / 2}
+        y={-h / 2}
+        width={w}
+        height={h}
+        rx={h / 2}
+        fill="#1a1208"
+        stroke="#c99a3a"
+        strokeWidth={2.5}
+      />
+      <text
+        x={0}
+        y={size * 0.36}
+        textAnchor="middle"
+        fontFamily={FONT}
+        fontWeight={700}
+        fontSize={size}
+        fill="#f3d58a"
+      >
         {text}
       </text>
     </g>
   );
 };
 
-export const Counter: React.FC<{ x: number; y: number; label: string; value: string | number; delay?: number; color?: string }> = ({ x, y, label, value, delay = 0, color = "#fff" }) => {
+export const Counter: React.FC<{
+  x: number;
+  y: number;
+  label: string;
+  value: string | number;
+  delay?: number;
+  color?: string;
+}> = ({ x, y, label, value, delay = 0, color = "#fff" }) => {
   const p = usePop(delay, 14);
   const v = String(value);
   const w = 110 + v.length * 30 + label.length * 13;
   return (
     <g transform={`translate(${x},${y}) scale(${0.7 + 0.3 * p})`} opacity={Math.min(1, p * 1.5)}>
-      <rect x={-w / 2} y={-34} width={w} height={68} rx={34} fill="#120d0c" stroke="rgba(255,255,255,0.18)" strokeWidth={2} />
-      <text x={-w / 2 + 28} y={10} fontFamily={FONT} fontWeight={600} fontSize={24} fill="rgba(255,255,255,0.65)">
+      <rect
+        x={-w / 2}
+        y={-34}
+        width={w}
+        height={68}
+        rx={34}
+        fill="#120d0c"
+        stroke="rgba(255,255,255,0.18)"
+        strokeWidth={2}
+      />
+      <text
+        x={-w / 2 + 28}
+        y={10}
+        fontFamily={FONT}
+        fontWeight={600}
+        fontSize={24}
+        fill="rgba(255,255,255,0.65)"
+      >
         {label}
       </text>
-      <text x={w / 2 - 28} y={14} textAnchor="end" fontFamily={FONT} fontWeight={800} fontSize={44} fill={color}>
+      <text
+        x={w / 2 - 28}
+        y={14}
+        textAnchor="end"
+        fontFamily={FONT}
+        fontWeight={800}
+        fontSize={44}
+        fill={color}
+      >
         {v}
       </text>
     </g>
   );
 };
 
-export const Question: React.FC<{ x: number; y: number; delay?: number; size?: number }> = ({ x, y, delay = 0, size = 96 }) => {
+export const Question: React.FC<{ x: number; y: number; delay?: number; size?: number }> = ({
+  x,
+  y,
+  delay = 0,
+  size = 96,
+}) => {
   const f = useCurrentFrame();
   const p = usePop(delay, 9);
   return (
     <g transform={`translate(${x},${y + Math.sin(f / 7) * 6}) scale(${p})`}>
-      <text x={0} y={size * 0.35} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={size} fill="#ffc83a" stroke="#7a4a00" strokeWidth={3} paintOrder="stroke">
+      <text
+        x={0}
+        y={size * 0.35}
+        textAnchor="middle"
+        fontFamily={FONT}
+        fontWeight={800}
+        fontSize={size}
+        fill="#ffc83a"
+        stroke="#7a4a00"
+        strokeWidth={3}
+        paintOrder="stroke"
+      >
         ?
       </text>
     </g>
@@ -522,7 +945,15 @@ export const Question: React.FC<{ x: number; y: number; delay?: number; size?: n
 };
 
 // Número grande dorado (como el "490" del reel)
-export const BigNum: React.FC<{ x: number; y: number; value: string; delay?: number; size?: number; color?: string; strike?: number }> = ({ x, y, value, delay = 0, size = 200, color = GOLD, strike = 0 }) => {
+export const BigNum: React.FC<{
+  x: number;
+  y: number;
+  value: string;
+  delay?: number;
+  size?: number;
+  color?: string;
+  strike?: number;
+}> = ({ x, y, value, delay = 0, size = 200, color = GOLD, strike = 0 }) => {
   const p = usePop(delay, 12);
   const id = useUid("bn");
   return (
@@ -532,15 +963,41 @@ export const BigNum: React.FC<{ x: number; y: number; value: string; delay?: num
           <feGaussianBlur stdDeviation="14" />
         </filter>
       </defs>
-      <text x={0} y={size * 0.35} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={size} fill={color} filter={`url(#${id})`} opacity={0.7}>
+      <text
+        x={0}
+        y={size * 0.35}
+        textAnchor="middle"
+        fontFamily={FONT}
+        fontWeight={800}
+        fontSize={size}
+        fill={color}
+        filter={`url(#${id})`}
+        opacity={0.7}
+      >
         {value}
       </text>
-      <text x={0} y={size * 0.35} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={size} fill={color} stroke="#7a4a00" strokeWidth={4} paintOrder="stroke">
+      <text
+        x={0}
+        y={size * 0.35}
+        textAnchor="middle"
+        fontFamily={FONT}
+        fontWeight={800}
+        fontSize={size}
+        fill={color}
+        stroke="#7a4a00"
+        strokeWidth={4}
+        paintOrder="stroke"
+      >
         {value}
       </text>
       {strike > 0 && (
         <Neon color={RED} w={8}>
-          <line x1={-size * 1.1} y1={size * 0.25} x2={-size * 1.1 + size * 2.2 * strike} y2={size * 0.25 - size * 0.5 * strike} />
+          <line
+            x1={-size * 1.1}
+            y1={size * 0.25}
+            x2={-size * 1.1 + size * 2.2 * strike}
+            y2={size * 0.25 - size * 0.5 * strike}
+          />
         </Neon>
       )}
     </g>
@@ -548,12 +1005,33 @@ export const BigNum: React.FC<{ x: number; y: number; value: string; delay?: num
 };
 
 // Texto dorado en cursiva que aparece palabra por palabra (la oración del cierre)
-export const GoldQuote: React.FC<{ x: number; y: number; lines: [string, number][][]; size?: number; k?: number; color?: string; stroke?: string }> = ({ x, y, lines, size = 44, k = 1, color = "#f6c95a", stroke = "#3a2200" }) => {
+export const GoldQuote: React.FC<{
+  x: number;
+  y: number;
+  lines: [string, number][][];
+  size?: number;
+  k?: number;
+  color?: string;
+  stroke?: string;
+}> = ({ x, y, lines, size = 44, k = 1, color = "#f6c95a", stroke = "#3a2200" }) => {
   const f = useCurrentFrame();
   return (
     <g opacity={k}>
       {lines.map((ln, li) => (
-        <text key={li} x={x} y={y + li * size * 1.35} textAnchor="middle" fontFamily={FONT} fontStyle="italic" fontWeight={700} fontSize={size} fill={color} stroke={stroke} strokeWidth={3} paintOrder="stroke">
+        <text
+          key={li}
+          x={x}
+          y={y + li * size * 1.35}
+          textAnchor="middle"
+          fontFamily={FONT}
+          fontStyle="italic"
+          fontWeight={700}
+          fontSize={size}
+          fill={color}
+          stroke={stroke}
+          strokeWidth={3}
+          paintOrder="stroke"
+        >
           {ln.map(([w, at], wi) => (
             <tspan key={wi} opacity={interpolate(f, [at, at + 6], [0, 1], clamp)}>
               {(wi ? " " : "") + w}
@@ -566,16 +1044,34 @@ export const GoldQuote: React.FC<{ x: number; y: number; lines: [string, number]
 };
 
 // ---------- Objetos ----------
-export const Ark: React.FC<{ x: number; y: number; s?: number; lit?: number }> = ({ x, y, s = 1, lit = 0 }) => (
+export const Ark: React.FC<{ x: number; y: number; s?: number; lit?: number }> = ({
+  x,
+  y,
+  s = 1,
+  lit = 0,
+}) => (
   <g transform={`translate(${x},${y}) scale(${s})`}>
     {lit > 0 && <ellipse cx={0} cy={-80} rx={380} ry={220} fill={GOLD} opacity={0.18 * lit} />}
     <path d="M-280,-70 L280,-70 L225,40 Q0,74 -225,40 Z" fill="#7a4a26" />
     {[-40, -10, 20].map((yy) => (
-      <path key={yy} d={`M${-270 + (yy + 70) * 0.45},${yy} L${270 - (yy + 70) * 0.45},${yy}`} stroke="#5a3418" strokeWidth={5} />
+      <path
+        key={yy}
+        d={`M${-270 + (yy + 70) * 0.45},${yy} L${270 - (yy + 70) * 0.45},${yy}`}
+        stroke="#5a3418"
+        strokeWidth={5}
+      />
     ))}
     <rect x={-160} y={-165} width={320} height={95} fill="#9a6234" />
     {[-110, -40, 30, 100].map((wx) => (
-      <rect key={wx} x={wx} y={-140} width={34} height={28} rx={4} fill={lit > 0 ? "#ffd27a" : "#3a2410"} />
+      <rect
+        key={wx}
+        x={wx}
+        y={-140}
+        width={34}
+        height={28}
+        rx={4}
+        fill={lit > 0 ? "#ffd27a" : "#3a2410"}
+      />
     ))}
     <path d="M-190,-165 L0,-235 L190,-165Z" fill="#5e3818" />
   </g>
@@ -584,31 +1080,78 @@ export const Ark: React.FC<{ x: number; y: number; s?: number; lit?: number }> =
 export const Mountain: React.FC<{ x: number; y: number; s?: number }> = ({ x, y, s = 1 }) => (
   <g transform={`translate(${x},${y}) scale(${s})`}>
     <path d="M-420,0 L-120,-300 L-40,-250 L60,-360 L420,0Z" fill="#3e2a5e" />
-    <path d="M-120,-300 L-80,-262 L-40,-250 L20,-310 L60,-360 L100,-310 L60,-300 L20,-280 L-40,-235 L-100,-270Z" fill="#cfc4e8" opacity={0.7} />
+    <path
+      d="M-120,-300 L-80,-262 L-40,-250 L20,-310 L60,-360 L100,-310 L60,-300 L20,-280 L-40,-235 L-100,-270Z"
+      fill="#cfc4e8"
+      opacity={0.7}
+    />
   </g>
 );
 
-export const Rainbow: React.FC<{ x: number; y: number; r?: number; k?: number }> = ({ x, y, r = 520, k = 0.55 }) => (
+export const Rainbow: React.FC<{ x: number; y: number; r?: number; k?: number }> = ({
+  x,
+  y,
+  r = 520,
+  k = 0.55,
+}) => (
   <g opacity={k} fill="none">
     {["#ff5a5a", "#ffa04a", "#ffe066", "#6ad48a", "#5aa0ff", "#9a7aff"].map((c, i) => (
-      <path key={c} d={`M${x - r + i * 22},${y} A${r - i * 22},${r - i * 22} 0 0 1 ${x + r - i * 22},${y}`} stroke={c} strokeWidth={22} />
+      <path
+        key={c}
+        d={`M${x - r + i * 22},${y} A${r - i * 22},${r - i * 22} 0 0 1 ${x + r - i * 22},${y}`}
+        stroke={c}
+        strokeWidth={22}
+      />
     ))}
   </g>
 );
 
-export const Vine: React.FC<{ x: number; y: number; g?: number; s?: number }> = ({ x, y, g = 1, s = 1 }) => (
+export const Vine: React.FC<{ x: number; y: number; g?: number; s?: number }> = ({
+  x,
+  y,
+  g = 1,
+  s = 1,
+}) => (
   <g transform={`translate(${x},${y}) scale(${s * g})`}>
     <rect x={-8} y={-360} width={16} height={360} fill="#6a4426" />
     <rect x={-150} y={-330} width={300} height={12} rx={6} fill="#6a4426" />
-    <path d="M0,-40 Q-60,-160 -20,-260 Q40,-330 120,-320" stroke="#4a6a22" strokeWidth={10} fill="none" />
+    <path
+      d="M0,-40 Q-60,-160 -20,-260 Q40,-330 120,-320"
+      stroke="#4a6a22"
+      strokeWidth={10}
+      fill="none"
+    />
     {[
-      [-110, -320], [-60, -300], [20, -330], [90, -305], [140, -330], [-140, -290], [60, -270],
+      [-110, -320],
+      [-60, -300],
+      [20, -330],
+      [90, -305],
+      [140, -330],
+      [-140, -290],
+      [60, -270],
     ].map(([lx, ly], i) => (
-      <path key={i} d={`M${lx},${ly} q-30,-30 0,-60 q30,30 0,60Z`} fill={i % 2 ? "#5d9a34" : "#4c8a2a"} transform={`rotate(${(i - 3) * 20},${lx},${ly})`} />
+      <path
+        key={i}
+        d={`M${lx},${ly} q-30,-30 0,-60 q30,30 0,60Z`}
+        fill={i % 2 ? "#5d9a34" : "#4c8a2a"}
+        transform={`rotate(${(i - 3) * 20},${lx},${ly})`}
+      />
     ))}
-    {[[-80, -280], [40, -285], [120, -290]].map(([gx, gy], i) => (
+    {[
+      [-80, -280],
+      [40, -285],
+      [120, -290],
+    ].map(([gx, gy], i) => (
       <g key={i}>
-        {[[0, 0], [-14, 18], [14, 18], [0, 36], [-14, 52], [14, 52], [0, 68]].map(([dx, dy], j) => (
+        {[
+          [0, 0],
+          [-14, 18],
+          [14, 18],
+          [0, 36],
+          [-14, 52],
+          [14, 52],
+          [0, 68],
+        ].map(([dx, dy], j) => (
           <circle key={j} cx={gx + dx} cy={gy + dy} r={12} fill={j % 2 ? "#6a2a7a" : "#7e3590"} />
         ))}
       </g>
@@ -616,7 +1159,13 @@ export const Vine: React.FC<{ x: number; y: number; g?: number; s?: number }> = 
   </g>
 );
 
-export const Tent: React.FC<{ x: number; y: number; s?: number; lit?: number; inside?: boolean }> = ({ x, y, s = 1, lit = 1, inside = true }) => {
+export const Tent: React.FC<{
+  x: number;
+  y: number;
+  s?: number;
+  lit?: number;
+  inside?: boolean;
+}> = ({ x, y, s = 1, lit = 1, inside = true }) => {
   const id = useUid("tn");
   return (
     <g transform={`translate(${x},${y}) scale(${s})`}>
@@ -631,15 +1180,32 @@ export const Tent: React.FC<{ x: number; y: number; s?: number; lit?: number; in
       {[-200, -100, 100, 200].map((sx) => (
         <path key={sx} d={`M0,-330 L${sx},0`} stroke="#9a7a52" strokeWidth={6} />
       ))}
-      <path d="M-110,0 L0,-200 L110,0Z" fill={lit > 0.05 ? "#ffb34a" : "#1a1208"} opacity={0.35 + 0.65 * lit} />
-      {inside && lit > 0.05 && <path d="M-80,-6 Q-60,-40 -20,-38 Q30,-36 70,-20 L74,-6Z" fill="#2a1608" opacity={0.85 * lit} />}
+      <path
+        d="M-110,0 L0,-200 L110,0Z"
+        fill={lit > 0.05 ? "#ffb34a" : "#1a1208"}
+        opacity={0.35 + 0.65 * lit}
+      />
+      {inside && lit > 0.05 && (
+        <path
+          d="M-80,-6 Q-60,-40 -20,-38 Q30,-36 70,-20 L74,-6Z"
+          fill="#2a1608"
+          opacity={0.85 * lit}
+        />
+      )}
       <path d="M-110,0 L0,-200 L-40,0Z" fill="#a07c50" />
       <line x1={0} y1={-330} x2={0} y2={-380} stroke="#6a4426" strokeWidth={10} />
     </g>
   );
 };
 
-export const Scroll: React.FC<{ x: number; y: number; w?: number; h?: number; open?: number; children?: React.ReactNode }> = ({ x, y, w = 560, h = 760, open = 1, children }) => {
+export const Scroll: React.FC<{
+  x: number;
+  y: number;
+  w?: number;
+  h?: number;
+  open?: number;
+  children?: React.ReactNode;
+}> = ({ x, y, w = 560, h = 760, open = 1, children }) => {
   const id = useUid("sc");
   const hh = h * open;
   return (
@@ -661,7 +1227,14 @@ export const Scroll: React.FC<{ x: number; y: number; w?: number; h?: number; op
   );
 };
 
-export const Book: React.FC<{ x: number; y: number; s?: number; open?: number; children?: React.ReactNode; glow?: number }> = ({ x, y, s = 1, open = 0, children, glow = 1 }) => {
+export const Book: React.FC<{
+  x: number;
+  y: number;
+  s?: number;
+  open?: number;
+  children?: React.ReactNode;
+  glow?: number;
+}> = ({ x, y, s = 1, open = 0, children, glow = 1 }) => {
   const id = useUid("bk");
   const o = Math.max(0, Math.min(1, open));
   return (
@@ -675,8 +1248,27 @@ export const Book: React.FC<{ x: number; y: number; s?: number; open?: number; c
       <circle cx={0} cy={0} r={360} fill={`url(#${id})`} opacity={glow} />
       {o < 0.5 ? (
         <g transform={`scale(${1 - o * 1.6},1)`}>
-          <rect x={-120} y={-160} width={240} height={320} rx={10} fill="#8e1c22" stroke="#c8a24a" strokeWidth={5} />
-          <rect x={-100} y={-140} width={200} height={280} rx={6} fill="none" stroke="#c8a24a" strokeWidth={3} opacity={0.7} />
+          <rect
+            x={-120}
+            y={-160}
+            width={240}
+            height={320}
+            rx={10}
+            fill="#8e1c22"
+            stroke="#c8a24a"
+            strokeWidth={5}
+          />
+          <rect
+            x={-100}
+            y={-140}
+            width={200}
+            height={280}
+            rx={6}
+            fill="none"
+            stroke="#c8a24a"
+            strokeWidth={3}
+            opacity={0.7}
+          />
           <rect x={-10} y={-90} width={20} height={170} fill="#e6c25a" />
           <rect x={-60} y={-40} width={120} height={20} fill="#e6c25a" />
         </g>
@@ -688,8 +1280,22 @@ export const Book: React.FC<{ x: number; y: number; s?: number; open?: number; c
           <line x1={0} y1={-160} x2={0} y2={160} stroke="#c9b48a" strokeWidth={4} />
           {Array.from({ length: 9 }, (_, i) => (
             <g key={i} opacity={0.35}>
-              <line x1={-215} y1={-120 + i * 30} x2={-25} y2={-120 + i * 30} stroke="#c9b48a" strokeWidth={3} />
-              <line x1={25} y1={-120 + i * 30} x2={215} y2={-120 + i * 30} stroke="#c9b48a" strokeWidth={3} />
+              <line
+                x1={-215}
+                y1={-120 + i * 30}
+                x2={-25}
+                y2={-120 + i * 30}
+                stroke="#c9b48a"
+                strokeWidth={3}
+              />
+              <line
+                x1={25}
+                y1={-120 + i * 30}
+                x2={215}
+                y2={-120 + i * 30}
+                stroke="#c9b48a"
+                strokeWidth={3}
+              />
             </g>
           ))}
           {children}
@@ -699,15 +1305,30 @@ export const Book: React.FC<{ x: number; y: number; s?: number; open?: number; c
   );
 };
 
-export const Quill: React.FC<{ x: number; y: number; s?: number; rot?: number }> = ({ x, y, s = 1, rot = 30 }) => (
+export const Quill: React.FC<{ x: number; y: number; s?: number; rot?: number }> = ({
+  x,
+  y,
+  s = 1,
+  rot = 30,
+}) => (
   <g transform={`translate(${x},${y}) rotate(${rot}) scale(${s})`}>
-    <path d="M0,0 Q-30,-120 10,-230 Q40,-120 0,0Z" fill="#fbfbfb" stroke="#d8d8d8" strokeWidth={3} />
+    <path
+      d="M0,0 Q-30,-120 10,-230 Q40,-120 0,0Z"
+      fill="#fbfbfb"
+      stroke="#d8d8d8"
+      strokeWidth={3}
+    />
     <line x1={0} y1={0} x2={8} y2={-220} stroke="#c8c8c8" strokeWidth={3} />
     <path d="M-4,0 L0,24 L4,0Z" fill="#3a2a1a" />
   </g>
 );
 
-export const Tomb: React.FC<{ x: number; y: number; s?: number; variant?: number }> = ({ x, y, s = 1, variant = 0 }) => {
+export const Tomb: React.FC<{ x: number; y: number; s?: number; variant?: number }> = ({
+  x,
+  y,
+  s = 1,
+  variant = 0,
+}) => {
   const stone = ["#d9ccb2", "#c9b9a0", "#e2d6c0"][variant % 3];
   const dark = ["#a8987c", "#988870", "#b2a48c"][variant % 3];
   return (
@@ -720,7 +1341,10 @@ export const Tomb: React.FC<{ x: number; y: number; s?: number; variant?: number
         <path d="M-150,-230 L0,-330 L150,-230Z" fill={dark} />
       ) : (
         <>
-          <path d="M-110,-230 Q-110,-370 0,-380 Q110,-370 110,-230Z" fill={variant === 2 ? "#4a8a7a" : "#8aa6c8"} />
+          <path
+            d="M-110,-230 Q-110,-370 0,-380 Q110,-370 110,-230Z"
+            fill={variant === 2 ? "#4a8a7a" : "#8aa6c8"}
+          />
           <rect x={-6} y={-410} width={12} height={34} fill="#c8a24a" />
         </>
       )}
@@ -729,7 +1353,12 @@ export const Tomb: React.FC<{ x: number; y: number; s?: number; variant?: number
   );
 };
 
-export const Tower: React.FC<{ x: number; y: number; s?: number; build?: number }> = ({ x, y, s = 1, build = 1 }) => {
+export const Tower: React.FC<{ x: number; y: number; s?: number; build?: number }> = ({
+  x,
+  y,
+  s = 1,
+  build = 1,
+}) => {
   const tiers = 7;
   const shown = build * tiers;
   return (
@@ -745,7 +1374,16 @@ export const Tower: React.FC<{ x: number; y: number; s?: number; build?: number 
             <rect x={-w / 2} y={yy} width={w} height={h} fill={i % 2 ? "#b77a48" : "#c88a55"} />
             <rect x={-w / 2} y={yy} width={w * 0.18} height={h} fill="#000" opacity={0.15} />
             {Array.from({ length: Math.max(1, Math.floor(w / 70)) }, (_, j) => (
-              <rect key={j} x={-w / 2 + 24 + j * 70} y={yy + 30} width={22} height={36} rx={10} fill="#3a2010" opacity={0.8} />
+              <rect
+                key={j}
+                x={-w / 2 + 24 + j * 70}
+                y={yy + 30}
+                width={22}
+                height={36}
+                rx={10}
+                fill="#3a2010"
+                opacity={0.8}
+              />
             ))}
           </g>
         );
@@ -765,4 +1403,5 @@ export const Shadows: React.FC<{ k?: number }> = ({ k = 1 }) => (
 );
 
 export const useT = (t0: number) => (sec: number) => Math.round((sec - t0) * 30);
-export const ramp = (f: number, a: number, b: number, from = 0, to = 1) => interpolate(f, [a, b], [from, to], easeOut);
+export const ramp = (f: number, a: number, b: number, from = 0, to = 1) =>
+  interpolate(f, [a, b], [from, to], easeOut);

@@ -17,12 +17,16 @@ const plan = {
   music: { src: "m_night", vol: 0.06 },
   scenes: [
     {
-      from: 0, to: 3, sky: "storm", figure: "elder",
+      from: 0,
+      to: 3,
+      sky: "storm",
+      figure: "elder",
       items: [
         { t: "name", at: 0.3, text: "JONÁS", sub: "prueba de humo" },
         { t: "cite", at: 1.4, text: "Jonás 1:17" },
       ],
-      sfx: ["whoosh"], tr: "fade",
+      sfx: ["whoosh"],
+      tr: "fade",
     },
   ],
 };

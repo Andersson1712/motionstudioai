@@ -9,7 +9,8 @@ function toWords(chars, starts, ends) {
   let e = 0;
   chars.forEach((c, i) => {
     if (/\s/.test(c)) {
-      if (cur) words.push({ text: cur, startMs: Math.round(s * 1000), endMs: Math.round(e * 1000) });
+      if (cur)
+        words.push({ text: cur, startMs: Math.round(s * 1000), endMs: Math.round(e * 1000) });
       cur = "";
       return;
     }
@@ -61,7 +62,11 @@ export async function synthesize(script) {
   }
   const al = data.alignment ?? data.normalized_alignment;
   if (!al?.characters) throw new Error("ElevenLabs no devolvió alineación por carácter.");
-  const captions = toWords(al.characters, al.character_start_times_seconds, al.character_end_times_seconds);
+  const captions = toWords(
+    al.characters,
+    al.character_start_times_seconds,
+    al.character_end_times_seconds,
+  );
   const last = captions[captions.length - 1];
   return {
     audio: Buffer.from(data.audio_base64, "base64"),

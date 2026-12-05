@@ -1,5 +1,12 @@
 import React from "react";
-import { AbsoluteFill, Html5Audio, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
+import {
+  AbsoluteFill,
+  Html5Audio,
+  Sequence,
+  interpolate,
+  staticFile,
+  useCurrentFrame,
+} from "remotion";
 import { Cam, clamp, Grain, H, S, Vignette, W } from "./styles/religion/kit";
 import { Animal, ArkSide, CountPill, Elder, NameTitle, Sky, Txt } from "./styles/religion/silueta";
 import { BigNum, Cite, Counter, GoldQuote } from "./styles/religion/religion";
@@ -8,25 +15,53 @@ import type { Plan, PlanItem, PlanScene, PlanTransition } from "./plan";
 
 /** Volumen por efecto, igual que en la referencia. */
 const VOL: Record<string, number> = {
-  whoosh: 0.18, pop: 0.22, ding: 0.2, tick: 0.22, sparkle: 0.18, impact: 0.28,
-  heartbeat: 0.4, riser: 0.2, click: 0.3, chip: 0.2, bip: 0.18, glitch: 0.2,
-  gota: 0.3, blop: 0.3, toque: 0.3, zumbido: 0.2,
+  whoosh: 0.18,
+  pop: 0.22,
+  ding: 0.2,
+  tick: 0.22,
+  sparkle: 0.18,
+  impact: 0.28,
+  heartbeat: 0.4,
+  riser: 0.2,
+  click: 0.3,
+  chip: 0.2,
+  bip: 0.18,
+  glitch: 0.2,
+  gota: 0.3,
+  blop: 0.3,
+  toque: 0.3,
+  zumbido: 0.2,
 };
 const SFX_GAIN = 0.6;
 const DEFAULT_CAM: [number, number, number] = [W / 2, 1110, 1.06];
 
 const Screen: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" style={{ position: "absolute", inset: 0 }}>
+  <svg
+    viewBox={`0 0 ${W} ${H}`}
+    width="100%"
+    height="100%"
+    style={{ position: "absolute", inset: 0 }}
+  >
     {children}
   </svg>
 );
 
 const Wrap: React.FC<{ tr?: PlanTransition; children: React.ReactNode }> = ({ tr, children }) => {
   const f = useCurrentFrame();
-  if (tr === "fade") return <AbsoluteFill style={{ opacity: interpolate(f, [0, 8], [0, 1], clamp) }}>{children}</AbsoluteFill>;
+  if (tr === "fade")
+    return (
+      <AbsoluteFill style={{ opacity: interpolate(f, [0, 8], [0, 1], clamp) }}>
+        {children}
+      </AbsoluteFill>
+    );
   if (tr === "zoom")
     return (
-      <AbsoluteFill style={{ transform: `scale(${interpolate(f, [0, 8], [1.12, 1], clamp)})`, opacity: interpolate(f, [0, 5], [0, 1], clamp) }}>
+      <AbsoluteFill
+        style={{
+          transform: `scale(${interpolate(f, [0, 8], [1.12, 1], clamp)})`,
+          opacity: interpolate(f, [0, 5], [0, 1], clamp),
+        }}
+      >
         {children}
       </AbsoluteFill>
     );
@@ -38,21 +73,64 @@ const Item: React.FC<{ item: PlanItem }> = ({ item }) => {
   const delay = Math.round((item.at ?? 0) * 30);
   switch (item.t) {
     case "name":
-      return <NameTitle text={item.text} sub={item.sub} delay={delay} size={item.size ?? 92} />;
+      return (
+        <NameTitle text={item.text} sub={item.sub} delay={delay} size={item.size ?? 88} y={640} />
+      );
     case "counter":
-      return <Counter x={540} y={1600} label={item.label ?? "años"} value={item.value} delay={delay} color={item.color} />;
+      return (
+        <Counter
+          x={540}
+          y={1600}
+          label={item.label ?? "años"}
+          value={item.value}
+          delay={delay}
+          color={item.color}
+        />
+      );
     case "countpill":
       return (
-        <CountPill x={540} y={430} to={item.to} from={item.from ?? 0} unit={item.unit ?? "años"} color={item.color} delay={delay} />
+        <CountPill
+          x={540}
+          y={430}
+          to={item.to}
+          from={item.from ?? 0}
+          unit={item.unit ?? "años"}
+          color={item.color}
+          delay={delay}
+        />
       );
     case "cite":
       return <Cite x={540} y={1690} text={item.text} delay={delay} />;
     case "bignum":
-      return <BigNum x={540} y={560} value={item.value} delay={delay} color={item.color} strike={item.strike} />;
+      return (
+        <BigNum
+          x={540}
+          y={560}
+          value={item.value}
+          delay={delay}
+          color={item.color}
+          strike={item.strike}
+        />
+      );
     case "quote":
-      return <GoldQuote x={540} y={520} lines={item.lines} k={interpolate(delay, [0, 20], [0, 1], clamp)} />;
+      return (
+        <GoldQuote
+          x={540}
+          y={520}
+          lines={item.lines}
+          k={interpolate(delay, [0, 20], [0, 1], clamp)}
+        />
+      );
     case "text":
-      return <Txt x={item.x ?? 540} y={item.y ?? 1560} t={item.text} size={item.size ?? 38} color={item.color} />;
+      return (
+        <Txt
+          x={item.x ?? 540}
+          y={item.y ?? 1480}
+          t={item.text}
+          size={item.size ?? 38}
+          color={item.color}
+        />
+      );
     default:
       return null;
   }
@@ -111,7 +189,9 @@ export const PlanVideo: React.FC<{ plan: Plan }> = ({ plan }) => {
         <Html5Audio
           src={staticFile(`sfx/${music.src}.wav`)}
           loop
-          volume={(f) => (music.vol ?? 0.06) * interpolate(f, [0, 20, end - 30, end], [0, 1, 1, 0], clamp)}
+          volume={(f) =>
+            (music.vol ?? 0.06) * interpolate(f, [0, 20, end - 30, end], [0, 1, 1, 0], clamp)
+          }
         />
       ) : null}
       {plan.scenes.map((scene, i) => {
@@ -126,7 +206,10 @@ export const PlanVideo: React.FC<{ plan: Plan }> = ({ plan }) => {
             </Sequence>
             {(scene.sfx ?? []).map((name, k) => (
               <Sequence key={`${name}${k}`} from={from} durationInFrames={60} layout="none">
-                <Html5Audio src={staticFile(`sfx/${name}.wav`)} volume={(VOL[name] ?? 0.2) * SFX_GAIN} />
+                <Html5Audio
+                  src={staticFile(`sfx/${name}.wav`)}
+                  volume={(VOL[name] ?? 0.2) * SFX_GAIN}
+                />
               </Sequence>
             ))}
           </React.Fragment>
@@ -134,7 +217,7 @@ export const PlanVideo: React.FC<{ plan: Plan }> = ({ plan }) => {
       })}
       <Vignette k={0.35} />
       <Grain k={0.06} />
-      <Captions captions={plan.captions} keywords={plan.keywords} top={300} max={3} />
+      <Captions captions={plan.captions} keywords={plan.keywords} top={190} max={3} />
     </AbsoluteFill>
   );
 };

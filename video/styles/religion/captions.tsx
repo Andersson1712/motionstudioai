@@ -18,7 +18,8 @@ export const toWords = (caps: Caption[]): Word[] => {
   const w: Word[] = [];
   for (const c of caps) {
     if (!c.text.trim()) continue;
-    if (!w.length || c.text.startsWith(" ")) w.push({ text: c.text.trim(), start: c.startMs, end: c.endMs });
+    if (!w.length || c.text.startsWith(" "))
+      w.push({ text: c.text.trim(), start: c.startMs, end: c.endMs });
     else {
       w[w.length - 1].text += c.text;
       w[w.length - 1].end = c.endMs;
@@ -37,7 +38,8 @@ export const toChunks = (words: Word[], max = 6): Chunk[] => {
   };
   for (const w of words) {
     cur.push(w);
-    if (/[.!?:]$/.test(w.text) || (/[,;]$/.test(w.text) && cur.length >= 3) || cur.length >= max) flush();
+    if (/[.!?:]$/.test(w.text) || (/[,;]$/.test(w.text) && cur.length >= 3) || cur.length >= max)
+      flush();
   }
   flush();
   return out;
@@ -45,19 +47,52 @@ export const toChunks = (words: Word[], max = 6): Chunk[] => {
 
 // Subtítulo karaoke arriba: lo dicho en gris, la palabra actual en blanco,
 // las palabras clave con caja de selección azul (con tiradores en las esquinas).
-export const Captions: React.FC<{ captions: Caption[]; keywords: string[]; top?: number; max?: number }> = ({ captions, keywords, top = 250, max = 6 }) => {
+export const Captions: React.FC<{
+  captions: Caption[];
+  keywords: string[];
+  top?: number;
+  max?: number;
+}> = ({ captions, keywords, top = 250, max = 6 }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const ms = (f / fps) * 1000;
   const chunks = React.useMemo(() => toChunks(toWords(captions), max), [captions, max]);
   const keys = React.useMemo(() => new Set(keywords.map(norm)), [keywords]);
-  const idx = chunks.findIndex((c, i) => ms >= c.start - 60 && (i + 1 >= chunks.length ? ms < c.end + 900 : ms < chunks[i + 1].start - 60));
+  const idx = chunks.findIndex(
+    (c, i) =>
+      ms >= c.start - 60 &&
+      (i + 1 >= chunks.length ? ms < c.end + 900 : ms < chunks[i + 1].start - 60),
+  );
   if (idx < 0) return null;
   const chunk = chunks[idx];
   return (
     <AbsoluteFill style={{ alignItems: "center" }}>
-      <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: top + 300, background: "linear-gradient(rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.25) 55%, rgba(0,0,0,0) 100%)" }} />
-      <div style={{ position: "absolute", top, width: 900, display: "flex", flexWrap: "wrap", justifyContent: "center", columnGap: 16, rowGap: 4, fontFamily: FONT, fontSize: 48, lineHeight: 1.3 }}>
+      <div
+        style={{
+          position: "absolute",
+          top: 0,
+          left: 0,
+          right: 0,
+          height: top + 300,
+          background:
+            "linear-gradient(rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.25) 55%, rgba(0,0,0,0) 100%)",
+        }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          top,
+          width: 900,
+          display: "flex",
+          flexWrap: "wrap",
+          justifyContent: "center",
+          columnGap: 16,
+          rowGap: 4,
+          fontFamily: FONT,
+          fontSize: 48,
+          lineHeight: 1.3,
+        }}
+      >
         {chunk.words.map((w, i) => {
           if (ms < w.start - 60) return null;
           const k = interpolate(ms, [w.start - 60, w.start + 110], [0, 1], clamp);
@@ -79,16 +114,43 @@ export const Captions: React.FC<{ captions: Caption[]; keywords: string[]; top?:
               }}
             >
               {isKey && (
-                <span style={{ position: "absolute", inset: "4px -2px 2px -2px", border: `3px solid ${C.blue}`, background: "rgba(40,70,170,0.32)", borderRadius: 4 }}>
+                <span
+                  style={{
+                    position: "absolute",
+                    inset: "4px -2px 2px -2px",
+                    border: `3px solid ${C.blue}`,
+                    background: "rgba(40,70,170,0.32)",
+                    borderRadius: 4,
+                  }}
+                >
                   {[
                     { left: -6, top: -6 },
                     { right: -6, bottom: -6 },
                   ].map((p, j) => (
-                    <span key={j} style={{ position: "absolute", width: 10, height: 10, background: "#fff", border: `2px solid ${C.blue}`, borderRadius: 5, ...p }} />
+                    <span
+                      key={j}
+                      style={{
+                        position: "absolute",
+                        width: 10,
+                        height: 10,
+                        background: "#fff",
+                        border: `2px solid ${C.blue}`,
+                        borderRadius: 5,
+                        ...p,
+                      }}
+                    />
                   ))}
                 </span>
               )}
-              <span style={{ position: "relative", color: isKey ? "#ffffff" : undefined, fontWeight: isKey ? 700 : undefined }}>{w.text}</span>
+              <span
+                style={{
+                  position: "relative",
+                  color: isKey ? "#ffffff" : undefined,
+                  fontWeight: isKey ? 700 : undefined,
+                }}
+              >
+                {w.text}
+              </span>
             </span>
           );
         })}

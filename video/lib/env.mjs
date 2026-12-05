@@ -7,7 +7,8 @@ import { homedir } from "node:os";
 import path from "node:path";
 
 const ROOT = path.resolve(import.meta.dirname, "..", "..");
-const AUTH_PATH = process.env.VIDEO_AUTH_PATH ?? path.join(homedir(), ".local/share/opencode/auth.json");
+const AUTH_PATH =
+  process.env.VIDEO_AUTH_PATH ?? path.join(homedir(), ".local/share/opencode/auth.json");
 
 /** Completa el entorno con el .env del proyecto, sin pisar lo ya exportado. */
 function loadDotEnv() {
@@ -25,7 +26,10 @@ loadDotEnv();
 
 /** Proveedores OpenAI-compatibles ya configurados en esta máquina. */
 export const PROVIDERS = {
-  "opencode-go": { baseUrl: "https://opencode.ai/inference/go/openai/v1", model: "deepseek-v4.1-flash" },
+  "opencode-go": {
+    baseUrl: "https://opencode.ai/inference/go/openai/v1",
+    model: "deepseek-v4.1-flash",
+  },
   orcarouter: { baseUrl: "https://api.orcarouter.ai/v1", model: "" },
 };
 
@@ -51,14 +55,18 @@ export function resolveProvider() {
     );
   }
   const known = PROVIDERS[provider];
-  if (!known) throw new Error(`Proveedor desconocido "${provider}". Usa: ${Object.keys(PROVIDERS).join(", ")}.`);
+  if (!known)
+    throw new Error(
+      `Proveedor desconocido "${provider}". Usa: ${Object.keys(PROVIDERS).join(", ")}.`,
+    );
 
   const apiKey = process.env.VIDEO_API_KEY?.trim() || auth[provider]?.key || "";
   if (!apiKey) throw new Error(`Falta la credencial de "${provider}" (VIDEO_API_KEY o auth.json).`);
 
   const baseUrl = (process.env.VIDEO_BASE_URL?.trim() || known.baseUrl).replace(/\/+$/, "");
   const model = process.env.VIDEO_MODEL?.trim() || known.model;
-  if (!model) throw new Error(`Proveedor "${provider}" requiere VIDEO_MODEL (no tiene modelo por defecto).`);
+  if (!model)
+    throw new Error(`Proveedor "${provider}" requiere VIDEO_MODEL (no tiene modelo por defecto).`);
 
   return { provider, baseUrl, model, apiKey };
 }

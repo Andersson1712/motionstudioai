@@ -15,15 +15,15 @@ Flujo: **guion → voz → tiempos por palabra → plan de escenas → stills �
 
 Variables opcionales:
 
-| Variable | Efecto |
-| --- | --- |
-| `VIDEO_PROVIDER` | `opencode-go` (por defecto) u `orcarouter`. |
-| `VIDEO_API_KEY` | Fuerza la credencial, en lugar de `auth.json`. |
-| `VIDEO_BASE_URL` | Cambia el endpoint OpenAI-compatible. |
-| `VIDEO_MODEL` | Cambia el modelo (obligatorio con `orcarouter`). |
-| `VIDEO_VOICE_ID` | Voz de ElevenLabs (por defecto la del estilo de referencia). |
-| `VIDEO_TTS_MODEL` | `eleven_v3` (por defecto) con respaldo `eleven_multilingual_v2`. |
-| `VIDEO_CONCURRENCY` | Concurrencia del render (4 por defecto). |
+| Variable            | Efecto                                                           |
+| ------------------- | ---------------------------------------------------------------- |
+| `VIDEO_PROVIDER`    | `opencode-go` (por defecto) u `orcarouter`.                      |
+| `VIDEO_API_KEY`     | Fuerza la credencial, en lugar de `auth.json`.                   |
+| `VIDEO_BASE_URL`    | Cambia el endpoint OpenAI-compatible.                            |
+| `VIDEO_MODEL`       | Cambia el modelo (obligatorio con `orcarouter`).                 |
+| `VIDEO_VOICE_ID`    | Voz de ElevenLabs (por defecto la del estilo de referencia).     |
+| `VIDEO_TTS_MODEL`   | `eleven_v3` (por defecto) con respaldo `eleven_multilingual_v2`. |
+| `VIDEO_CONCURRENCY` | Concurrencia del render (4 por defecto).                         |
 
 ## Uso
 

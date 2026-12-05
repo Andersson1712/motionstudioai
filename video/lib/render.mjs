@@ -51,7 +51,15 @@ export async function renderStills(plan, times, dir) {
   for (const t of times) {
     const frame = Math.min(comp.durationInFrames - 1, Math.max(0, Math.round(t * comp.fps)));
     const file = path.join(dir, `still-${String(frame).padStart(5, "0")}.jpg`);
-    await renderStill({ serveUrl, composition: comp, inputProps, frame, output: file, imageFormat: "jpeg", jpegQuality: 80 });
+    await renderStill({
+      serveUrl,
+      composition: comp,
+      inputProps,
+      frame,
+      output: file,
+      imageFormat: "jpeg",
+      jpegQuality: 80,
+    });
     out.push(file);
   }
   return out;

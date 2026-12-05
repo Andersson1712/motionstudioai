@@ -49,13 +49,27 @@ export async function chat(messages, { temperature = 0.7, maxTokens = 2048 } = {
   }
 }
 
-/** Extrae el primer objeto JSON del texto, tolerando vallas de código. */
+/** Extrae el primer objeto JSON del texto, tolerando vallas de código, prosa y comas finales. */
 export function parseJson(text) {
-  const clean = text.replace(/^\s*```(?:json)?/i, "").replace(/```\s*$/, "").trim();
+  const clean = text
+    .replace(/^\s*```(?:json)?/i, "")
+    .replace(/```\s*$/, "")
+    .trim();
   const start = clean.indexOf("{");
   const end = clean.lastIndexOf("}");
   if (start < 0 || end < start) throw new Error(`Respuesta sin JSON: ${text.slice(0, 200)}`);
-  return JSON.parse(clean.slice(start, end + 1));
+  const body = clean.slice(start, end + 1);
+  try {
+    return JSON.parse(body);
+  } catch {
+    // Los modelos dejan comas antes de } y ]: se limpian y se reintenta una vez.
+    const fixed = body.replace(/,(\s*[}\]])/g, "$1");
+    try {
+      return JSON.parse(fixed);
+    } catch (err) {
+      throw new Error(`JSON inválido: ${err.message}. Fragmento: ${body.slice(0, 300)}`);
+    }
+  }
 }
 
 export async function chatJson(messages, opts) {

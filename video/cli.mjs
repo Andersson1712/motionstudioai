@@ -12,7 +12,15 @@
  * Un paso se puede repetir sin rehacer los anteriores: cada uno lee lo que dejó el previo.
  */
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import path from "node:path";
 import { validatePlan, writePlan, writeScript } from "./lib/plan-build.mjs";
 import { synthesize } from "./lib/voice.mjs";
@@ -59,7 +67,8 @@ function makeDirs(p) {
 }
 
 const read = (file, what) => {
-  if (!existsSync(file)) throw new Error(`Falta ${what}: ${path.relative(ROOT, file)}. Ejecuta el paso anterior.`);
+  if (!existsSync(file))
+    throw new Error(`Falta ${what}: ${path.relative(ROOT, file)}. Ejecuta el paso anterior.`);
   return readFileSync(file, "utf8");
 };
 
@@ -88,7 +97,9 @@ async function stepVoice(slug) {
   const { audio, captions, durationSec } = await synthesize(script);
   writeFileSync(p.audio, audio);
   writeFileSync(p.captions, JSON.stringify(captions, null, 0));
-  console.log(`Audio ${durationSec.toFixed(1)} s, ${captions.length} palabras → ${path.relative(ROOT, p.audio)}`);
+  console.log(
+    `Audio ${durationSec.toFixed(1)} s, ${captions.length} palabras → ${path.relative(ROOT, p.audio)}`,
+  );
   return durationSec;
 }
 
@@ -111,7 +122,10 @@ async function stepPlan(slug, opts = {}) {
   console.log(`Pidiendo plan de escenas a la IA (${duration.toFixed(1)} s de audio)…`);
   const { scenes, keywords } = await writePlan(script, duration);
   const plan = {
-    title: script.split(/(?<=[.!?])\s/)[0].replace(/\s+/g, " ").slice(0, 90),
+    title: script
+      .split(/(?<=[.!?])\s/)[0]
+      .replace(/\s+/g, " ")
+      .slice(0, 90),
     duration,
     audio: `videos/${slug}/voz.mp3`,
     captions: JSON.parse(read(p.captions, "captions.json")),
@@ -145,7 +159,20 @@ async function stepStills(slug, timesArg) {
   try {
     execFileSync(
       "ffmpeg",
-      ["-y", "-f", "concat", "-safe", "0", "-i", listFile, "-vf", `scale=270:-1,tile=${cols}x${rows}`, "-frames:v", "1", p.sheet],
+      [
+        "-y",
+        "-f",
+        "concat",
+        "-safe",
+        "0",
+        "-i",
+        listFile,
+        "-vf",
+        `scale=270:-1,tile=${cols}x${rows}`,
+        "-frames:v",
+        "1",
+        p.sheet,
+      ],
       { stdio: "pipe" },
     );
     console.log(`Hoja de contacto: ${path.relative(ROOT, p.sheet)}`);
@@ -158,7 +185,8 @@ async function stepStills(slug, timesArg) {
 async function stepRender(slug) {
   const p = paths(slug);
   const plan = JSON.parse(read(p.plan, "plan.json"));
-  if (!existsSync(path.join(ROOT, "public", plan.audio))) throw new Error(`Falta el audio public/${plan.audio}.`);
+  if (!existsSync(path.join(ROOT, "public", plan.audio)))
+    throw new Error(`Falta el audio public/${plan.audio}.`);
   const { renderVideo } = await import("./lib/render.mjs");
   console.log(`Renderizando ${plan.duration.toFixed(1)} s…`);
   await renderVideo(plan, p.video);
@@ -172,7 +200,9 @@ async function stepRun(topic, hints) {
   await stepPlan(slug, { force: true });
   await stepStills(slug);
   await stepRender(slug);
-  console.log(`\nListo. Revisa ${path.relative(ROOT, paths(slug).sheet)} y luego ${path.relative(ROOT, paths(slug).video)}`);
+  console.log(
+    `\nListo. Revisa ${path.relative(ROOT, paths(slug).sheet)} y luego ${path.relative(ROOT, paths(slug).video)}`,
+  );
 }
 
 // ---------- entrada ----------
@@ -182,7 +212,9 @@ const slugOf = () => {
   const topic = flag("topic");
   if (explicit) return explicit;
   if (topic) return slugify(topic);
-  const dirs = existsSync(OUT) ? readdirSync(OUT).filter((d) => existsSync(path.join(OUT, d, "script.txt"))) : [];
+  const dirs = existsSync(OUT)
+    ? readdirSync(OUT).filter((d) => existsSync(path.join(OUT, d, "script.txt")))
+    : [];
   if (dirs.length === 1) return dirs[0];
   throw new Error(`Indica --slug. Disponibles: ${dirs.join(", ") || "ninguno"}`);
 };
@@ -212,8 +244,8 @@ try {
         [
           "Uso: node video/cli.mjs <comando> [opciones]",
           "",
-          "  run     --topic \"...\" [--hints \"...\"]   flujo completo",
-          "  script  --topic \"...\"                     solo el guion",
+          '  run     --topic "..." [--hints "..."]   flujo completo',
+          '  script  --topic "..."                     solo el guion',
           "  voice   [--slug x]                         voz + tiempos por palabra",
           "  plan    [--slug x] [--force]               plan de escenas con IA",
           "  stills  [--slug x] [--times 1,3,6]         stills + hoja de contacto",
