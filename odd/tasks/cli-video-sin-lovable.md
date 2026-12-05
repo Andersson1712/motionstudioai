@@ -68,10 +68,20 @@ Feature branch: `feat/cli-video-sin-lovable` · Entrega en work-unit commits · 
 | T2 | hecho | `video/lib/env.mjs` resuelve `opencode-go` desde `auth.json`; verificado: `deepseek-v4.1-flash` |
 | T3 | hecho | guion real de 171 palabras generado con la API configurada (`video/out/jonas-y-los-tres-dias-dentro-del-pez/script.txt`) |
 | T4 | bloqueado | falta `ELEVENLABS_API_KEY` (L7); el código ya pide `with-timestamps` y arma palabras |
-| T5 | en curso | `video/plan.ts` + `video/PlanVideo.tsx` + `video/Root.tsx`; falta verlo renderizado |
-| T6 | en curso | `video/lib/render.mjs` con stills y hoja de contacto |
-| T7 | pendiente | falta el MP4 final |
-| T8 | en curso | `video/cli.mjs` con `run`/`script`/`voice`/`plan`/`stills`/`render` + `video/README.md` |
+| T5 | hecho | `video/plan.ts`, `video/PlanVideo.tsx`, `video/Root.tsx`; still verificado: nombre en serif dorado, píldora de cita y subtítulo con caja azul sobre cielo de tormenta |
+| T6 | hecho | `renderStills` + hoja de contacto con `ffmpeg tile` en `video/out/<slug>/sheet.jpg` |
+| T7 | hecho | MP4 verificado: `ffprobe` → `h264 1080x1920 30/1 3.000s` + `aac` (prueba de humo en `video/smoke-render.mjs`) |
+| T8 | hecho | `video/cli.mjs` con `run`/`script`/`voice`/`plan`/`stills`/`render` + `video/README.md`; guion real de 171 palabras generado con la API del entorno |
 | T9 | pendiente | Lovable sigue en IA, build y telemetría |
 | T10 | pendiente | Lovable sigue en auth |
+
+### Cortes de entrega
+
+- Commit `8e1689d`: corrección del worker de render (defecto de despliegue verificado con Docker).
+- Commit `4e5440a`: CLI + kit + composición + documentación. Supera las 400 líneas porque el kit es
+  una **portación** de ~2.200 líneas ya existentes en la referencia, no código nuevo; el código original
+  de esta unidad es `PlanVideo.tsx`, `plan.ts`, `cli.mjs` y los cuatro módulos de `video/lib/`.
+- Próximo corte: retiro de Lovable (T9 IA/build/telemetría y T10 auth), que conviene separar en dos
+  commits por área de riesgo.
+
 
