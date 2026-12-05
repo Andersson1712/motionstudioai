@@ -75,7 +75,9 @@ export function resolveProvider() {
 export function resolveVoice() {
   const apiKey = process.env.ELEVENLABS_API_KEY?.trim();
   if (!apiKey) throw new Error("Falta ELEVENLABS_API_KEY para generar la voz.");
-  const voiceId = process.env.VIDEO_VOICE_ID?.trim() || "4ClPfGRNxnfy7Zzp4OId";
-  const modelId = process.env.VIDEO_TTS_MODEL?.trim() || "eleven_v3";
+  // Antoni: voz premade disponible en planes gratuitos. La voz de la referencia
+  // (4ClPfGRNxnfy7Zzp4OId, Armando) es de librería y exige plan pago por API.
+  const voiceId = process.env.VIDEO_VOICE_ID?.trim() || "ErXwobaYiN019PkySvjV";
+  const modelId = process.env.VIDEO_TTS_MODEL?.trim() || "eleven_multilingual_v2";
   return { apiKey, voiceId, modelId };
 }

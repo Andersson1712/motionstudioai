@@ -24,18 +24,18 @@ Feature branch: `feat/cli-video-sin-lovable` · Entrega en work-unit commits · 
 
 ## Tasks
 
-| ID | Tarea | Specs | Ruta | Commit |
-|---|---|---|---|---|
-| T1 | Kit visual determinista portado desde la plantilla de referencia | S1, S2 | inline | — |
-| T2 | Resolución de proveedor/credenciales del entorno + cliente OpenAI-compatible | S3 | inline | — |
-| T3 | Guion con IA y validación de esquema | S3, S7 | inline | — |
-| T4 | Voz con ElevenLabs y tiempos por palabra desde la alineación | S2, S7 | inline | — |
-| T5 | Composición Remotion que renderiza el plan de escenas + subtítulos | S1, S2, S7 | inline | — |
-| T6 | Revisión por stills y hoja de contacto | S2 | inline | — |
-| T7 | Render MP4 con audio y SFX | S2, S7 | inline | — |
-| T8 | CLI que orquesta el flujo completo y documentación de uso | S2, S6 | inline | — |
-| T9 | Retiro de Lovable: IA, build, telemetría y docs | S3, S4 | inline | — |
-| T10 | Retiro de Lovable: autenticación y rutas protegidas sin login | S4, S5 | inline | — |
+| ID  | Tarea                                                                        | Specs      | Ruta   | Commit |
+| --- | ---------------------------------------------------------------------------- | ---------- | ------ | ------ |
+| T1  | Kit visual determinista portado desde la plantilla de referencia             | S1, S2     | inline | —      |
+| T2  | Resolución de proveedor/credenciales del entorno + cliente OpenAI-compatible | S3         | inline | —      |
+| T3  | Guion con IA y validación de esquema                                         | S3, S7     | inline | —      |
+| T4  | Voz con ElevenLabs y tiempos por palabra desde la alineación                 | S2, S7     | inline | —      |
+| T5  | Composición Remotion que renderiza el plan de escenas + subtítulos           | S1, S2, S7 | inline | —      |
+| T6  | Revisión por stills y hoja de contacto                                       | S2         | inline | —      |
+| T7  | Render MP4 con audio y SFX                                                   | S2, S7     | inline | —      |
+| T8  | CLI que orquesta el flujo completo y documentación de uso                    | S2, S6     | inline | —      |
+| T9  | Retiro de Lovable: IA, build, telemetría y docs                              | S3, S4     | inline | —      |
+| T10 | Retiro de Lovable: autenticación y rutas protegidas sin login                | S4, S5     | inline | —      |
 
 ## Log
 
@@ -62,18 +62,18 @@ Feature branch: `feat/cli-video-sin-lovable` · Entrega en work-unit commits · 
 
 ## Progress
 
-| Task | Estado | Evidencia |
-|---|---|---|
-| T1 | hecho | kit copiado a `video/styles/religion/` (kit, silueta, religion, captions) + `Full.example.tsx` como patrón; 22 SFX en `public/sfx/` |
-| T2 | hecho | `video/lib/env.mjs` resuelve `opencode-go` desde `auth.json`; verificado: `deepseek-v4.1-flash` |
-| T3 | hecho | guion real de 171 palabras generado con la API configurada (`video/out/jonas-y-los-tres-dias-dentro-del-pez/script.txt`) |
-| T4 | bloqueado | falta `ELEVENLABS_API_KEY` (L7); el código ya pide `with-timestamps` y arma palabras |
-| T5 | hecho | `video/plan.ts`, `video/PlanVideo.tsx`, `video/Root.tsx`; still verificado: nombre en serif dorado, píldora de cita y subtítulo con caja azul sobre cielo de tormenta |
-| T6 | hecho | `renderStills` + hoja de contacto con `ffmpeg tile` en `video/out/<slug>/sheet.jpg` |
-| T7 | hecho | MP4 verificado: `ffprobe` → `h264 1080x1920 30/1 3.000s` + `aac` (prueba de humo en `video/smoke-render.mjs`) |
-| T8 | hecho | `video/cli.mjs` con `run`/`script`/`voice`/`plan`/`stills`/`render` + `video/README.md`; guion real de 171 palabras generado con la API del entorno |
-| T9 | pendiente | Lovable sigue en IA, build y telemetría |
-| T10 | pendiente | Lovable sigue en auth |
+| Task | Estado    | Evidencia                                                                                                                                                                 |
+| ---- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T1   | hecho     | kit copiado a `video/styles/religion/` (kit, silueta, religion, captions) + `Full.example.tsx` como patrón; 22 SFX en `public/sfx/`                                       |
+| T2   | hecho     | `video/lib/env.mjs` resuelve `opencode-go` desde `auth.json`; verificado: `deepseek-v4.1-flash`                                                                           |
+| T3   | hecho     | guion real de 171 palabras generado con la API configurada (`video/out/jonas-y-los-tres-dias-dentro-del-pez/script.txt`)                                                  |
+| T4   | hecho     | voz real de 76.0 s con 171 palabras y alineación por carácter; la voz de librería de la referencia exige plan pago (402), así que el valor por defecto pasó a una premade |
+| T5   | hecho     | `video/plan.ts`, `video/PlanVideo.tsx`, `video/Root.tsx`; still verificado: nombre en serif dorado, píldora de cita y subtítulo con caja azul sobre cielo de tormenta     |
+| T6   | hecho     | `renderStills` + hoja de contacto con `ffmpeg tile` en `video/out/<slug>/sheet.jpg`                                                                                       |
+| T7   | hecho     | MP4 verificado: `ffprobe` → `h264 1080x1920 30/1 3.000s` + `aac` (prueba de humo en `video/smoke-render.mjs`)                                                             |
+| T8   | hecho     | `video/cli.mjs` con `run`/`script`/`voice`/`plan`/`stills`/`render` + `video/README.md`; guion real de 171 palabras generado con la API del entorno                       |
+| T9   | hecho     | IA, telemetría y build fuera de Lovable; `npm install` completa, `npm run build` OK, `npm test` 11/11                                                                     |
+| T10  | pendiente | auth de Lovable intacta: requiere decidir la identidad del usuario único (ver L9)                                                                                         |
 
 ### Cortes de entrega
 
@@ -84,4 +84,12 @@ Feature branch: `feat/cli-video-sin-lovable` · Entrega en work-unit commits · 
 - Próximo corte: retiro de Lovable (T9 IA/build/telemetría y T10 auth), que conviene separar en dos
   commits por área de riesgo.
 
-
+- **L8** (video entregado) — `video/out/jonas-y-los-tres-dias-dentro-del-pez/video.mp4`: 75.968 s,
+  1080×1920, 30 fps, h264 + aac estéreo, 16.2 MB. Los 12 stills regenerados son byte-idénticos a los
+  que produjeron ese MP4, así que el código versionado reproduce el entregable.
+- **L9** (decisión pendiente para T10) — quitar el login deja abierto qué identidad usan las filas y
+  las políticas RLS de Supabase: un usuario fijo local, o acceso con service role desde el servidor.
+  Es una decisión de seguridad, no de estilo; no se toma por el agente.
+- **L10** (defectos encontrados por la revisión visual) — huecos entre escenas (frames negros),
+  cámara normalizada interpretada como píxeles (contenido encogido) y colisión de subtítulo con
+  título. Los tres se corrigieron en `fix(video)`.

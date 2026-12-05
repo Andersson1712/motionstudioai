@@ -11,7 +11,9 @@ Flujo: **guion → voz → tiempos por palabra → plan de escenas → stills �
 - `ffmpeg` en el `PATH` (hoja de contacto de los stills).
 - Una API de IA ya configurada: el CLI usa la misma que el entorno de Gentle Shell/OpenCode
   (`~/.local/share/opencode/auth.json`) y por defecto toma `opencode-go`.
-- `ELEVENLABS_API_KEY` exportada o en el `.env` del proyecto, para generar la voz.
+- `ELEVENLABS_API_KEY` exportada o en el `.env` del proyecto, para generar la voz. La clave necesita
+  el permiso `text_to_speech`, y las voces de librería (como la de la referencia) requieren plan pago:
+  por eso el valor por defecto es una voz premade.
 
 Variables opcionales:
 
