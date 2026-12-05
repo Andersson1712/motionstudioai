@@ -1,0 +1,227 @@
+#!/usr/bin/env node
+/**
+ * CLI de creación de video por código.
+ *
+ *   node video/cli.mjs run    --topic "Matusalén y el diluvio"
+ *   node video/cli.mjs script --topic "..." [--hints "..."]
+ *   node video/cli.mjs voice  --slug matusalen
+ *   node video/cli.mjs plan   --slug matusalen
+ *   node video/cli.mjs stills --slug matusalen [--times 1,3,6]
+ *   node video/cli.mjs render --slug matusalen
+ *
+ * Un paso se puede repetir sin rehacer los anteriores: cada uno lee lo que dejó el previo.
+ */
+import { execFileSync } from "node:child_process";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { validatePlan, writePlan, writeScript } from "./lib/plan-build.mjs";
+import { synthesize } from "./lib/voice.mjs";
+
+const ROOT = path.resolve(import.meta.dirname, "..");
+const OUT = path.join(ROOT, "video", "out");
+const PUBLIC = path.join(ROOT, "public", "videos");
+
+const args = process.argv.slice(2);
+const cmd = args[0] ?? "help";
+const flag = (name, fallback) => {
+  const i = args.indexOf(`--${name}`);
+  return i >= 0 && args[i + 1] && !args[i + 1].startsWith("--") ? args[i + 1] : fallback;
+};
+
+const slugify = (s) =>
+  s
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 60);
+
+function paths(slug) {
+  const work = path.join(OUT, slug);
+  const pub = path.join(PUBLIC, slug);
+  return {
+    work,
+    pub,
+    script: path.join(work, "script.txt"),
+    captions: path.join(work, "captions.json"),
+    plan: path.join(work, "plan.json"),
+    audio: path.join(pub, "voz.mp3"),
+    video: path.join(work, "video.mp4"),
+    stills: path.join(work, "stills"),
+    sheet: path.join(work, "sheet.jpg"),
+  };
+}
+
+function makeDirs(p) {
+  mkdirSync(p.work, { recursive: true });
+  mkdirSync(p.pub, { recursive: true });
+}
+
+const read = (file, what) => {
+  if (!existsSync(file)) throw new Error(`Falta ${what}: ${path.relative(ROOT, file)}. Ejecuta el paso anterior.`);
+  return readFileSync(file, "utf8");
+};
+
+// ---------- pasos ----------
+
+async function stepScript(topic, hints) {
+  if (!topic) throw new Error('Falta --topic (por ejemplo --topic "Matusalén y el diluvio").');
+  const slug = slugify(topic);
+  const p = paths(slug);
+  makeDirs(p);
+  console.log(`Guion para: ${topic}`);
+  const script = await writeScript(topic, hints);
+  writeFileSync(p.script, script + "\n");
+  const words = script.split(/\s+/).filter(Boolean).length;
+  console.log(`\n${script}\n\n${words} palabras (~${(words / 150).toFixed(1)} min de voz)`);
+  console.log(`Guardado en ${path.relative(ROOT, p.script)}`);
+  return slug;
+}
+
+async function stepVoice(slug) {
+  const p = paths(slug);
+  if (!existsSync(p.script)) throw new Error(`Falta video/out/${slug}/script.txt.`);
+  const script = readFileSync(p.script, "utf8").trim();
+  makeDirs(p);
+  console.log("Generando voz con ElevenLabs (alineación por carácter)…");
+  const { audio, captions, durationSec } = await synthesize(script);
+  writeFileSync(p.audio, audio);
+  writeFileSync(p.captions, JSON.stringify(captions, null, 0));
+  console.log(`Audio ${durationSec.toFixed(1)} s, ${captions.length} palabras → ${path.relative(ROOT, p.audio)}`);
+  return durationSec;
+}
+
+function readDuration(p) {
+  const captions = JSON.parse(read(p.captions, "captions.json"));
+  return captions[captions.length - 1].endMs / 1000;
+}
+
+async function stepPlan(slug, opts = {}) {
+  const p = paths(slug);
+  const script = read(p.script, "script.txt").trim();
+  if (existsSync(p.plan) && !opts.force) {
+    const plan = JSON.parse(readFileSync(p.plan, "utf8"));
+    const out = { ...plan, duration: plan.duration ?? readDuration(p) };
+    validatePlan({ scenes: out.scenes, keywords: out.keywords }, out.duration);
+    console.log("Plan existente reutilizado (usa --force para rehacerlo).");
+    return out;
+  }
+  const duration = readDuration(p);
+  console.log(`Pidiendo plan de escenas a la IA (${duration.toFixed(1)} s de audio)…`);
+  const { scenes, keywords } = await writePlan(script, duration);
+  const plan = {
+    title: script.split(/(?<=[.!?])\s/)[0].replace(/\s+/g, " ").slice(0, 90),
+    duration,
+    audio: `videos/${slug}/voz.mp3`,
+    captions: JSON.parse(read(p.captions, "captions.json")),
+    keywords,
+    music: { src: "m_night", vol: 0.06 },
+    scenes,
+  };
+  writeFileSync(p.plan, JSON.stringify(plan, null, 2));
+  console.log(`${scenes.length} escenas → ${path.relative(ROOT, p.plan)}`);
+  return plan;
+}
+
+async function stepStills(slug, timesArg) {
+  const p = paths(slug);
+  const plan = JSON.parse(read(p.plan, "plan.json"));
+  const times = timesArg
+    ? timesArg.split(",").map(Number)
+    : Array.from({ length: 12 }, (_, i) => ((i + 0.5) * plan.duration) / 12);
+  mkdirSync(p.stills, { recursive: true });
+  for (const f of readdirSync(p.stills)) rmSync(path.join(p.stills, f));
+  const { renderStills } = await import("./lib/render.mjs");
+  console.log(`Renderizando ${times.length} stills…`);
+  await renderStills(plan, times, p.stills);
+  const files = readdirSync(p.stills).sort();
+  // Hoja de contacto 4x4 para revisar el video de un vistazo.
+  const cols = 4;
+  const rows = Math.ceil(files.length / cols);
+  const list = files.map((f) => `file '${path.join(p.stills, f)}'`).join("\n");
+  const listFile = path.join(p.stills, "list.txt");
+  writeFileSync(listFile, list);
+  try {
+    execFileSync(
+      "ffmpeg",
+      ["-y", "-f", "concat", "-safe", "0", "-i", listFile, "-vf", `scale=270:-1,tile=${cols}x${rows}`, "-frames:v", "1", p.sheet],
+      { stdio: "pipe" },
+    );
+    console.log(`Hoja de contacto: ${path.relative(ROOT, p.sheet)}`);
+  } catch (e) {
+    console.warn(`No se pudo armar la hoja de contacto: ${e.message}`);
+  }
+  console.log(`Stills: ${path.relative(ROOT, p.stills)}`);
+}
+
+async function stepRender(slug) {
+  const p = paths(slug);
+  const plan = JSON.parse(read(p.plan, "plan.json"));
+  if (!existsSync(path.join(ROOT, "public", plan.audio))) throw new Error(`Falta el audio public/${plan.audio}.`);
+  const { renderVideo } = await import("./lib/render.mjs");
+  console.log(`Renderizando ${plan.duration.toFixed(1)} s…`);
+  await renderVideo(plan, p.video);
+  console.log(`Video: ${path.relative(ROOT, p.video)}`);
+  return p.video;
+}
+
+async function stepRun(topic, hints) {
+  const slug = await stepScript(topic, hints);
+  await stepVoice(slug);
+  await stepPlan(slug, { force: true });
+  await stepStills(slug);
+  await stepRender(slug);
+  console.log(`\nListo. Revisa ${path.relative(ROOT, paths(slug).sheet)} y luego ${path.relative(ROOT, paths(slug).video)}`);
+}
+
+// ---------- entrada ----------
+
+const slugOf = () => {
+  const explicit = flag("slug");
+  const topic = flag("topic");
+  if (explicit) return explicit;
+  if (topic) return slugify(topic);
+  const dirs = existsSync(OUT) ? readdirSync(OUT).filter((d) => existsSync(path.join(OUT, d, "script.txt"))) : [];
+  if (dirs.length === 1) return dirs[0];
+  throw new Error(`Indica --slug. Disponibles: ${dirs.join(", ") || "ninguno"}`);
+};
+
+try {
+  switch (cmd) {
+    case "script":
+      await stepScript(flag("topic"), flag("hints"));
+      break;
+    case "voice":
+      await stepVoice(slugOf());
+      break;
+    case "plan":
+      await stepPlan(slugOf(), { force: args.includes("--force") });
+      break;
+    case "stills":
+      await stepStills(slugOf(), flag("times"));
+      break;
+    case "render":
+      await stepRender(slugOf());
+      break;
+    case "run":
+      await stepRun(flag("topic"), flag("hints"));
+      break;
+    default:
+      console.log(
+        [
+          "Uso: node video/cli.mjs <comando> [opciones]",
+          "",
+          "  run     --topic \"...\" [--hints \"...\"]   flujo completo",
+          "  script  --topic \"...\"                     solo el guion",
+          "  voice   [--slug x]                         voz + tiempos por palabra",
+          "  plan    [--slug x] [--force]               plan de escenas con IA",
+          "  stills  [--slug x] [--times 1,3,6]         stills + hoja de contacto",
+          "  render  [--slug x]                         MP4 final",
+        ].join("\n"),
+      );
+  }
+} catch (err) {
+  console.error(`\nError: ${err.message}`);
+  process.exit(1);
+}

@@ -11,7 +11,9 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "video": "node video/cli.mjs",
+    "video:stills": "node video/cli.mjs stills"
   },
   "overrides": {
     "rolldown": "1.2.1"

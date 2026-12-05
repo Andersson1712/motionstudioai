@@ -1,0 +1,77 @@
+# CLI de video por código, sin Lovable
+
+Feature branch: `feat/cli-video-sin-lovable` · Entrega en work-unit commits · No se hace push.
+
+## Specs
+
+- **S1** — El sistema debe poder crear videos **por código**, con el mismo criterio que la carpeta de
+  referencia. Pedido textual: «lo que quiero es poder crear los videos de esa manera». Se excluye
+  imagen o video generado por IA: la ilustración es SVG/React determinista.
+- **S2** — El flujo de la referencia se reproduce en este orden, sin saltos: guion → voz → tiempos por
+  palabra → escenas en código → revisión por stills → render. La voz y los subtítulos salen del audio
+  real, no de estimaciones.
+- **S3** — La IA se resuelve con la API ya configurada en el entorno. Pedido textual: «quiero que se
+  realize desde gentle shell con la api que tengamos configurado». Orden de resolución:
+  variable de entorno explícita → `~/.local/share/opencode/auth.json` (`opencode-go`, `orcarouter`).
+  Ninguna llamada puede pasar por un gateway de Lovable.
+- **S4** — Se desliga todo lo que dependa de Lovable. Pedido textual: «deslinda del proyecto todo lo
+  que tenga que ver con lovable»: paquetes `@lovable.dev/*`, gateway `ai.gateway.lovable.dev`,
+  `LOVABLE_API_KEY`, `LOVABLE_DB_MIGRATION_URL`, telemetría y menciones en documentación.
+- **S5** — Uso personal sin autenticación. Respuesta textual: «Sin login (uso personal)».
+- **S6** — Orden de entrega. Respuesta textual: «CLI primero, después el editor».
+- **S7** — El video final es 1080×1920 (9:16) a 30 fps, con audio de voz, subtítulos quemados y SFX
+  sintetizados; la duración la determina el audio.
+
+## Tasks
+
+| ID | Tarea | Specs | Ruta | Commit |
+|---|---|---|---|---|
+| T1 | Kit visual determinista portado desde la plantilla de referencia | S1, S2 | inline | — |
+| T2 | Resolución de proveedor/credenciales del entorno + cliente OpenAI-compatible | S3 | inline | — |
+| T3 | Guion con IA y validación de esquema | S3, S7 | inline | — |
+| T4 | Voz con ElevenLabs y tiempos por palabra desde la alineación | S2, S7 | inline | — |
+| T5 | Composición Remotion que renderiza el plan de escenas + subtítulos | S1, S2, S7 | inline | — |
+| T6 | Revisión por stills y hoja de contacto | S2 | inline | — |
+| T7 | Render MP4 con audio y SFX | S2, S7 | inline | — |
+| T8 | CLI que orquesta el flujo completo y documentación de uso | S2, S6 | inline | — |
+| T9 | Retiro de Lovable: IA, build, telemetría y docs | S3, S4 | inline | — |
+| T10 | Retiro de Lovable: autenticación y rutas protegidas sin login | S4, S5 | inline | — |
+
+## Log
+
+- **L1** (pedido original) — «estabamos trabajando con el desarrollo de un programa para edicion y
+  creacion de videos con codigo utilizando hyperframes y te di una url clonando un proyecto»
+- **L2** (pedido original) — «'/home/go-developer/Vídeos/religion-20261204T211758Z-1-001/religion' te
+  habia pasado esta carpeta en la cual observarias como estan creando videos con claude code y es lo
+  que quiero implementar en el sistema poder crear videos deslinda del proyecto todo lo que tenga que
+  ver con lovable lo que quiero es poder crear los videos de esa manera»
+- **L3** (decisiones) — Forma: «CLI primero, después el editor». IA: «quiero que se realize desde
+  gentle shell con la api que tengamos configurado». Auth: «Sin login (uso personal)».
+- **L4** (evidencia del entorno) — `ffmpeg`/`ffprobe` presentes; no hay whisper.cpp, así que los
+  tiempos por palabra salen de la alineación por carácter de ElevenLabs (`with-timestamps`), que ya
+  usa `src/lib/voice.functions.ts`. Proveedores en `auth.json`: `opencode-go`, `orcarouter`.
+- **L5** (evidencia de la referencia) — `SKILL.md` §5 fija el orden de trabajo y `plantilla/src/`
+  contiene el kit (`silueta.tsx` para cielos y personajes, `religion.tsx`, `kit.tsx`, `captions.tsx`)
+  más SFX ya sintetizados en `plantilla/public/sfx/`.
+- **L6** (defecto encontrado al verificar) — `docker build -f render-worker/Dockerfile` falla en
+  `RUN npx remotion browser ensure`: el paquete `remotion` no expone binario, el CLI vive en
+  `@remotion/cli`. Railway habría fallado igual. Se agrega `@remotion/cli@4.0.534` a
+  `render-worker/package.json`.
+- **L7** (bloqueo) — `ELEVENLABS_API_KEY` no está exportada en el entorno y no se lee el `.env` sin
+  autorización explícita, así que el paso `voice` queda pendiente de esa credencial.
+
+## Progress
+
+| Task | Estado | Evidencia |
+|---|---|---|
+| T1 | hecho | kit copiado a `video/styles/religion/` (kit, silueta, religion, captions) + `Full.example.tsx` como patrón; 22 SFX en `public/sfx/` |
+| T2 | hecho | `video/lib/env.mjs` resuelve `opencode-go` desde `auth.json`; verificado: `deepseek-v4.1-flash` |
+| T3 | hecho | guion real de 171 palabras generado con la API configurada (`video/out/jonas-y-los-tres-dias-dentro-del-pez/script.txt`) |
+| T4 | bloqueado | falta `ELEVENLABS_API_KEY` (L7); el código ya pide `with-timestamps` y arma palabras |
+| T5 | en curso | `video/plan.ts` + `video/PlanVideo.tsx` + `video/Root.tsx`; falta verlo renderizado |
+| T6 | en curso | `video/lib/render.mjs` con stills y hoja de contacto |
+| T7 | pendiente | falta el MP4 final |
+| T8 | en curso | `video/cli.mjs` con `run`/`script`/`voice`/`plan`/`stills`/`render` + `video/README.md` |
+| T9 | pendiente | Lovable sigue en IA, build y telemetría |
+| T10 | pendiente | Lovable sigue en auth |
+
