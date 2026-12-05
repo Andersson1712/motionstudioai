@@ -93,3 +93,22 @@ Feature branch: `feat/cli-video-sin-lovable` · Entrega en work-unit commits · 
 - **L10** (defectos encontrados por la revisión visual) — huecos entre escenas (frames negros),
   cámara normalizada interpretada como píxeles (contenido encogido) y colisión de subtítulo con
   título. Los tres se corrigieron en `fix(video)`.
+- **L11** (análisis de referencias, video 1 «Cómo hacer Shorts Animados virales») — Claude Code produce
+  videos 2D y 3D completamente animados sin otras herramientas de IA. El flujo es una **skill** (zip con
+  instrucciones, programas, duración y estilo de voz) más un prompt; la **API key de ElevenLabs** se pega
+  en el agente para que genere las voces. Regla explícita: **una conversación por estilo**, porque mezclar
+  estilos degrada el resultado. Y advertencia central: la creatividad y la estrategia son humanas, el
+  agente no las reemplaza. Se puede pedir «recreá este estilo con mi personaje» a partir de un enlace.
+  También menciona preguntas de perfil antes de entregar: ¿está bien editado?, ¿centrado?, ¿subtítulos?
+- **L12** (video 2 «Cómo usar Gentle Shell y gastar menos tokens») — tutorial con **persona real en
+  cámara** más gráficos animados hechos en código: placas de título, tipografía cinética, recuadros de
+  llamada, anillos de progreso, fragmentos de terminal y tarjetas de promo. Es el estilo «crudo editado
+  con código».
+- **L13** (video 3 «Probé Gentle Shell en Windows») — explicativo **completamente animado**: personaje
+  anfitrión estilo anime a un costado, láminas y capturas de pantalla compuestas, y tarjetas de capítulo
+  («Capítulo 01», «La instalación»). Es el estilo «explicativo animado».
+- **L14** (diagnóstico del entregable anterior) — el video de Jonás usaba un único personaje fijo porque
+  el contrato del plan exponía un solo tipo de figura y ningún decorado, aunque el kit trae más de 30
+  piezas. Se amplió el contrato en T11.
+- **L15** (video entregado v2) — `video/out/jonas-y-los-tres-dias-dentro-del-pez/video.mp4`: 75.968 s,
+  1080×1920, 30 fps, 14.3 MB, con 7 tipos de personaje, 10 decorados y 3 tarjetas de capítulo.

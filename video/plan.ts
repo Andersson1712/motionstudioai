@@ -1,10 +1,55 @@
 /**
  * Plan de video: contrato entre la IA y la composición de Remotion.
- * La IA nunca escribe JSX: elige piezas del kit y tiempos, y esto se valida antes de renderizar.
+ * La IA nunca escribe JSX: elige piezas del kit, decorados y tiempos, y esto se valida antes
+ * de renderizar.
  */
 
 export type PlanSky = "sunset" | "storm" | "night" | "divine";
 export type PlanTransition = "cut" | "fade" | "zoom";
+
+/** Personajes del kit. */
+export type FigureKind =
+  "elder" | "jesus" | "noah" | "man" | "david" | "pedro" | "shadow" | "crowd";
+
+/** Poses disponibles para los personajes de cuerpo entero. */
+export type FigurePose = "idle" | "raise" | "point" | "cross" | "pray" | "chest" | "cup" | "plant";
+
+export type Figure = {
+  kind?: FigureKind;
+  pose?: FigurePose;
+  x?: number;
+  y?: number;
+  scale?: number;
+  look?: number;
+  glow?: number;
+  flip?: boolean;
+};
+
+/** Piezas de decorado del kit: cada tipo corresponde a un componente ya existente. */
+export type SetPiece =
+  | { t: "ark"; x?: number; y?: number; s?: number; lit?: number }
+  | { t: "arkFrame"; x?: number; y?: number; s?: number; build?: number }
+  | { t: "arkTop"; x?: number; y?: number; L?: number }
+  | { t: "ship"; x?: number; y?: number; s?: number }
+  | { t: "animal"; kind?: "big" | "small" | "giraffe"; x: number; y: number; s?: number }
+  | { t: "building"; x: number; y: number; w?: number; h?: number; floors?: number }
+  | { t: "field"; x: number; y: number; L: number }
+  | { t: "waves"; y: number; h: number; color?: string }
+  | { t: "mountain"; x: number; y: number; s?: number }
+  | { t: "rainbow"; x: number; y: number; r?: number; k?: number }
+  | { t: "vine"; x: number; y: number; s?: number }
+  | { t: "tent"; x: number; y: number; s?: number; lit?: number }
+  | { t: "scroll"; x: number; y: number; w?: number; h?: number }
+  | { t: "book"; x: number; y: number; s?: number; open?: number }
+  | { t: "quill"; x: number; y: number; s?: number; rot?: number }
+  | { t: "tomb"; x: number; y: number; s?: number; variant?: number }
+  | { t: "tower"; x: number; y: number; s?: number; build?: number }
+  | { t: "temple" }
+  | { t: "brick"; spot?: number; warm?: number }
+  | { t: "curtain" }
+  | { t: "tally"; x: number; y: number; n?: number; s?: number }
+  | { t: "question"; x: number; y: number; size?: number; at?: number }
+  | { t: "shadows"; k?: number };
 
 export type PlanItem =
   | { t: "name"; at?: number; text: string; sub?: string; size?: number }
@@ -29,18 +74,23 @@ export type PlanScene = {
   dim?: number;
   hills?: boolean;
   ground?: boolean;
-  figure?: "elder" | "none";
-  figureX?: number;
-  figureY?: number;
-  figureScale?: number;
-  figureLook?: number;
-  figureGlow?: number;
-  ark?: boolean | { x?: number; y?: number; s?: number; lit?: number };
-  animals?: { kind?: "big" | "small" | "giraffe"; x: number; y: number; s?: number }[];
+  /** Un personaje o varios (multitud, dos figuras enfrentadas). */
+  figure?: Figure | "none";
+  figures?: Figure[];
+  sets?: SetPiece[];
   items?: PlanItem[];
   sfx?: string[];
   tr?: PlanTransition;
   camera?: { from?: [number, number, number]; to?: [number, number, number] };
+};
+
+/** Tarjeta de capítulo o título a pantalla completa, como en los referentes. */
+export type PlanCard = {
+  from: number;
+  to: number;
+  kicker?: string;
+  title: string;
+  accent?: string;
 };
 
 export type Plan = {
@@ -53,6 +103,7 @@ export type Plan = {
   keywords: string[];
   music?: { src: string; vol?: number } | null;
   scenes: PlanScene[];
+  cards?: PlanCard[];
 };
 
 export type { Caption } from "@remotion/captions";

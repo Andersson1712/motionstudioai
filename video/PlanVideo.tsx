@@ -8,10 +8,46 @@ import {
   useCurrentFrame,
 } from "remotion";
 import { Cam, clamp, Grain, H, S, Vignette, W } from "./styles/religion/kit";
-import { Animal, ArkSide, CountPill, Elder, NameTitle, Sky, Txt } from "./styles/religion/silueta";
-import { BigNum, Cite, Counter, GoldQuote } from "./styles/religion/religion";
+import {
+  Animal,
+  ArkFrame,
+  ArkSide,
+  ArkTop,
+  Building,
+  CountPill,
+  Elder,
+  Field,
+  NameTitle,
+  ShipSide,
+  Sky,
+  Txt,
+  Waves,
+} from "./styles/religion/silueta";
+import {
+  Ark,
+  BigNum,
+  Book,
+  Brick,
+  Cite,
+  Counter,
+  Curtain,
+  GoldQuote,
+  Mountain,
+  Person,
+  Question,
+  Quill,
+  Rainbow,
+  Scroll,
+  Shadows,
+  Tally,
+  Temple,
+  Tent,
+  Tomb,
+  Tower,
+  Vine,
+} from "./styles/religion/religion";
 import { Captions } from "./styles/religion/captions";
-import type { Plan, PlanItem, PlanScene, PlanTransition } from "./plan";
+import type { Figure, Plan, PlanCard, PlanItem, PlanScene, PlanTransition, SetPiece } from "./plan";
 
 /** Volumen por efecto, igual que en la referencia. */
 const VOL: Record<string, number> = {
@@ -136,11 +172,117 @@ const Item: React.FC<{ item: PlanItem }> = ({ item }) => {
   }
 };
 
+/** Decorados: cada tipo es un componente que ya existe en el kit. */
+const Set: React.FC<{ piece: SetPiece }> = ({ piece }) => {
+  switch (piece.t) {
+    case "ark":
+      return (
+        <ArkSide x={piece.x ?? 780} y={piece.y ?? 1420} s={piece.s ?? 0.5} lit={piece.lit ?? 1} />
+      );
+    case "arkFrame":
+      return (
+        <ArkFrame
+          x={piece.x ?? 760}
+          y={piece.y ?? 1440}
+          s={piece.s ?? 0.9}
+          build={piece.build ?? 0.5}
+        />
+      );
+    case "arkTop":
+      return <ArkTop x={piece.x ?? 540} y={piece.y ?? 900} L={piece.L ?? 800} />;
+    case "ship":
+      return <ShipSide x={piece.x ?? 780} y={piece.y ?? 1420} s={piece.s ?? 0.5} />;
+    case "animal":
+      return <Animal x={piece.x} y={piece.y} s={piece.s ?? 0.8} kind={piece.kind ?? "big"} />;
+    case "building":
+      return <Building x={piece.x} y={piece.y} w={piece.w} h={piece.h} floors={piece.floors} />;
+    case "field":
+      return <Field x={piece.x} y={piece.y} L={piece.L} />;
+    case "waves":
+      return <Waves y={piece.y} h={piece.h} color={piece.color} />;
+    case "mountain":
+      return <Mountain x={piece.x} y={piece.y} s={piece.s ?? 0.8} />;
+    case "rainbow":
+      return <Rainbow x={piece.x} y={piece.y} r={piece.r} k={piece.k} />;
+    case "vine":
+      return <Vine x={piece.x} y={piece.y} s={piece.s} />;
+    case "tent":
+      return <Tent x={piece.x} y={piece.y} s={piece.s} lit={piece.lit} />;
+    case "scroll":
+      return <Scroll x={piece.x} y={piece.y} w={piece.w} h={piece.h} />;
+    case "book":
+      return <Book x={piece.x} y={piece.y} s={piece.s} open={piece.open} />;
+    case "quill":
+      return <Quill x={piece.x} y={piece.y} s={piece.s} rot={piece.rot} />;
+    case "tomb":
+      return <Tomb x={piece.x} y={piece.y} s={piece.s} variant={piece.variant} />;
+    case "tower":
+      return <Tower x={piece.x} y={piece.y} s={piece.s} build={piece.build} />;
+    case "temple":
+      return <Temple />;
+    case "brick":
+      return <Brick spot={piece.spot} warm={piece.warm} />;
+    case "curtain":
+      return <Curtain />;
+    case "tally":
+      return <Tally x={piece.x} y={piece.y} n={piece.n} s={piece.s} />;
+    case "question":
+      return (
+        <Question
+          x={piece.x}
+          y={piece.y}
+          size={piece.size}
+          delay={Math.round((piece.at ?? 0) * 30)}
+        />
+      );
+    case "shadows":
+      return <Shadows k={piece.k} />;
+    default:
+      return null;
+  }
+};
+
+/**
+ * Cada pieza tiene un tamaño nativo distinto: sin esto, el anciano sale diminuto al lado
+ * de un cuerpo de Person a la misma escala. `scale` del plan significa "alto aparente".
+ */
+const KIND_SCALE: Record<string, number> = {
+  elder: 1,
+  jesus: 0.8,
+  noah: 0.62,
+  man: 0.62,
+  david: 0.62,
+  pedro: 0.62,
+  shadow: 0.62,
+  crowd: 0.55,
+};
+
+/** Personaje: el anciano encapuchado, el silo de Jesús o los cuerpos del kit. */
+const FigureView: React.FC<{ fig: Figure }> = ({ fig }) => {
+  const x = fig.x ?? 430;
+  const y = fig.y ?? 1440;
+  const s = (fig.scale ?? 1) * (KIND_SCALE[fig.kind ?? "elder"] ?? 1);
+  if (fig.kind === "elder")
+    return <Elder x={x} y={y} s={s} look={fig.look ?? 0} glow={fig.glow ?? 0} flip={fig.flip} />;
+  const kind = fig.kind === "crowd" ? "crowd1" : (fig.kind ?? "man");
+  return (
+    <Person
+      x={x}
+      y={y}
+      s={s}
+      kind={kind as never}
+      pose={(fig.pose ?? "idle") as never}
+      flip={fig.flip}
+      glow={fig.glow ?? 0}
+    />
+  );
+};
+
 const Scene: React.FC<{ scene: PlanScene; d: number }> = ({ scene, d }) => {
   const cam = scene.camera ?? {};
   const from = cam.from ?? DEFAULT_CAM;
   const to = cam.to ?? [from[0], from[1] - 20, from[2] * 0.97];
-  const ark = typeof scene.ark === "object" ? scene.ark : null;
+  const figures = scene.figures ?? (scene.figure && scene.figure !== "none" ? [scene.figure] : []);
   return (
     <Cam d={d} from={{ x: from[0], y: from[1], z: from[2] }} to={{ x: to[0], y: to[1], z: to[2] }}>
       <Screen>
@@ -155,27 +297,77 @@ const Scene: React.FC<{ scene: PlanScene; d: number }> = ({ scene, d }) => {
           hills={scene.hills !== false}
           ground={scene.ground !== false}
         />
-        {scene.ark ? (
-          <ArkSide x={ark?.x ?? 780} y={ark?.y ?? 1420} s={ark?.s ?? 0.5} lit={ark?.lit ?? 1} />
-        ) : null}
-        {(scene.animals ?? []).map((a, i) => (
-          <Animal key={i} x={a.x} y={a.y} s={a.s ?? 0.8} kind={a.kind ?? "big"} />
+        {(scene.sets ?? []).map((p, i) => (
+          <Set key={i} piece={p} />
         ))}
-        {scene.figure !== "none" ? (
-          <Elder
-            x={scene.figureX ?? 430}
-            y={scene.figureY ?? 1440}
-            s={scene.figureScale ?? 1}
-            look={scene.figureLook ?? 0}
-            glow={scene.figureGlow ?? 0}
-          />
-        ) : null}
-        {/* Los elementos del kit son grupos SVG: van dentro del <svg>, como en la referencia. */}
+        {figures.map((f, i) => (
+          <FigureView key={i} fig={f} />
+        ))}
         {(scene.items ?? []).map((it, i) => (
           <Item key={i} item={it} />
         ))}
       </Screen>
     </Cam>
+  );
+};
+
+/** Tarjeta de capítulo a pantalla completa, con entrada y salida suaves. */
+const CardBody: React.FC<{ card: PlanCard; d: number }> = ({ card, d }) => {
+  const f = useCurrentFrame();
+  const k = Math.min(
+    interpolate(f, [0, 10], [0, 1], clamp),
+    interpolate(f, [d - 12, d], [1, 0], clamp),
+  );
+  const accent = card.accent ?? "#f0b85a";
+  return (
+    <AbsoluteFill
+      style={{ background: "#0b0910", alignItems: "center", justifyContent: "center", opacity: k }}
+    >
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          background: `radial-gradient(circle at 50% 45%, ${accent}22 0%, transparent 60%)`,
+        }}
+      />
+      {card.kicker ? (
+        <div
+          style={{
+            color: accent,
+            fontSize: 30,
+            letterSpacing: 10,
+            textTransform: "uppercase",
+            marginBottom: 28,
+            opacity: 0.9,
+          }}
+        >
+          {card.kicker}
+        </div>
+      ) : null}
+      <div
+        style={{
+          color: "#f6efe2",
+          fontSize: 96,
+          fontWeight: 700,
+          textAlign: "center",
+          padding: "0 90px",
+          lineHeight: 1.1,
+          textTransform: "uppercase",
+          letterSpacing: 4,
+        }}
+      >
+        {card.title}
+      </div>
+      <div
+        style={{
+          width: 220 * interpolate(f, [8, 26], [0, 1], clamp),
+          height: 6,
+          background: accent,
+          marginTop: 40,
+          borderRadius: 3,
+        }}
+      />
+    </AbsoluteFill>
   );
 };
 
@@ -213,6 +405,15 @@ export const PlanVideo: React.FC<{ plan: Plan }> = ({ plan }) => {
               </Sequence>
             ))}
           </React.Fragment>
+        );
+      })}
+      {(plan.cards ?? []).map((card, i) => {
+        const from = S(card.from);
+        const d = Math.max(1, S(card.to) - from);
+        return (
+          <Sequence key={`card${i}`} from={from} durationInFrames={d}>
+            <CardBody card={card} d={d} />
+          </Sequence>
         );
       })}
       <Vignette k={0.35} />
