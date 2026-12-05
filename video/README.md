@@ -38,8 +38,24 @@ node video/cli.mjs script --topic "..." [--hints "datos verificados"]
 node video/cli.mjs voice  --slug jonas-y-los-tres-dias-dentro-del-pez
 node video/cli.mjs plan   --slug jonas-y-los-tres-dias-dentro-del-pez [--force]
 node video/cli.mjs stills --slug jonas-y-los-tres-dias-dentro-del-pez [--times 1,3,6]
+node video/cli.mjs check  --slug jonas-y-los-tres-dias-dentro-del-pez
 node video/cli.mjs render --slug jonas-y-los-tres-dias-dentro-del-pez
 ```
+
+`check` es la compuerta de revisión: corre reglas deterministas sobre el plan y los stills y corta el
+render si algo está mal. `render` la ejecuta solo, salvo que pases `--force`.
+
+| Regla                           | Qué detecta                                       |
+| ------------------------------- | ------------------------------------------------- |
+| `empty-scene`                   | escena que no dibuja nada                         |
+| `caption-collision`             | elemento dentro de la banda de subtítulos         |
+| `figure-bounds`                 | figura que se sale del cuadro                     |
+| `figures-overlap`               | dos figuras casi encimadas (aviso)                |
+| `timeline-gap` / `timeline-end` | huecos o escenas que no llegan al final del audio |
+| `duration-mismatch`             | duración del plan distinta del último subtítulo   |
+| `black-frame`                   | still casi negro                                  |
+
+Tests de la compuerta: `cd video && npm test`.
 
 Cada paso lee lo que dejó el anterior, así que se puede repetir solo el que falló.
 

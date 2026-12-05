@@ -23,6 +23,7 @@ import {
 } from "node:fs";
 import path from "node:path";
 import { validatePlan, writePlan, writeScript } from "./lib/plan-build.mjs";
+import { checkPlan, checkStills, formatProblems } from "./lib/qc.mjs";
 import { synthesize } from "./lib/voice.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
@@ -183,8 +184,30 @@ async function stepStills(slug, timesArg) {
   console.log(`Stills: ${path.relative(ROOT, p.stills)}`);
 }
 
-async function stepRender(slug) {
+/** Compuerta: revisa el plan y los stills ya renderizados antes de gastar CPU. */
+function stepCheck(slug, { force = false } = {}) {
   const p = paths(slug);
+  const plan = JSON.parse(read(p.plan, "plan.json"));
+  const problems = checkPlan(plan);
+  if (existsSync(p.stills)) {
+    const frames = readdirSync(p.stills)
+      .filter((f) => f.endsWith(".jpg"))
+      .map((f) => path.join(p.stills, f));
+    if (frames.length) problems.push(...checkStills(frames));
+  }
+  console.log(formatProblems(problems));
+  const errors = problems.filter((x) => x.level === "error");
+  if (errors.length && !force) {
+    throw new Error(
+      `${errors.length} problema(s) bloqueante(s). Corregí el plan o usá --force para renderizar igual.`,
+    );
+  }
+  return problems;
+}
+
+async function stepRender(slug, opts = {}) {
+  const p = paths(slug);
+  stepCheck(slug, opts);
   const plan = JSON.parse(read(p.plan, "plan.json"));
   if (!existsSync(path.join(ROOT, "public", plan.audio)))
     throw new Error(`Falta el audio public/${plan.audio}.`);
@@ -234,8 +257,11 @@ try {
     case "stills":
       await stepStills(slugOf(), flag("times"));
       break;
+    case "check":
+      stepCheck(slugOf(), { force: args.includes("--force") });
+      break;
     case "render":
-      await stepRender(slugOf());
+      await stepRender(slugOf(), { force: args.includes("--force") });
       break;
     case "run":
       await stepRun(flag("topic"), flag("hints"));
@@ -250,6 +276,7 @@ try {
           "  voice   [--slug x]                         voz + tiempos por palabra",
           "  plan    [--slug x] [--force]               plan de escenas con IA",
           "  stills  [--slug x] [--times 1,3,6]         stills + hoja de contacto",
+          "  check   [--slug x]                        compuerta de revisión (plan + stills)",
           "  render  [--slug x]                         MP4 final",
         ].join("\n"),
       );
