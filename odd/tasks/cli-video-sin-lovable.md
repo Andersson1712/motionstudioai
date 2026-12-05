@@ -112,3 +112,6 @@ Feature branch: `feat/cli-video-sin-lovable` · Entrega en work-unit commits · 
   piezas. Se amplió el contrato en T11.
 - **L15** (video entregado v2) — `video/out/jonas-y-los-tres-dias-dentro-del-pez/video.mp4`: 75.968 s,
   1080×1920, 30 fps, 14.3 MB, con 7 tipos de personaje, 10 decorados y 3 tarjetas de capítulo.
+- **L16** (orden acordado) — «ok trabaja en ese orden»: primero terminar el animado narrativo (pack
+  2D cartoon + compuerta de revisión), después el explicativo animado, y al final el de video real
+  con persona. La compuerta va primero porque sirve para los tres.
