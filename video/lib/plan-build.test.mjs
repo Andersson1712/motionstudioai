@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { validatePlan } from "./plan-build.mjs";
+import { planIsStale, validatePlan } from "./plan-build.mjs";
 
 const duration = 4;
 const captions = [{ text: "hola", startMs: 0, endMs: 4000 }];
@@ -108,4 +108,26 @@ test("un personaje del otro pack cae al primero del pack", () => {
     "cartoon",
   );
   assert.equal(plan.scenes[0].figures[0].kind, "hero");
+});
+
+// El plan embebe las captions del audio que lo originó. Si la voz se regenera y el plan se
+// reutiliza, los frames quedan corridos respecto del audio sin que nada avise.
+test("un plan con las mismas captions está fresco", () => {
+  const plan = { captions: [{ text: "hola", startMs: 0, endMs: 4000 }] };
+  assert.equal(planIsStale(plan, [{ text: "hola", startMs: 0, endMs: 4000 }]), false);
+});
+
+test("un plan con otra cantidad de captions es de otro audio", () => {
+  const plan = { captions: [{ text: "hola", startMs: 0, endMs: 4000 }] };
+  assert.equal(planIsStale(plan, [{ text: "hola", startMs: 0, endMs: 4000 }, { text: "chau", startMs: 4000, endMs: 8000 }]), true);
+});
+
+test("un plan con la misma cantidad pero otro tiempo de palabra es de otro audio", () => {
+  const plan = { captions: [{ text: "hola", startMs: 0, endMs: 4000 }] };
+  assert.equal(planIsStale(plan, [{ text: "hola", startMs: 120, endMs: 4000 }]), true);
+});
+
+test("un plan sin captions no se puede validar y no se declara viejo", () => {
+  assert.equal(planIsStale({}, [{ text: "hola", startMs: 0, endMs: 4000 }]), false);
+  assert.equal(planIsStale({ captions: [] }, [{ text: "hola", startMs: 0, endMs: 4000 }]), true);
 });

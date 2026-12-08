@@ -36,6 +36,14 @@ Feature branch: `feat/cli-video-sin-lovable` · Entrega en work-unit commits · 
 | T8  | CLI que orquesta el flujo completo y documentación de uso                    | S2, S6     | inline | —      |
 | T9  | Retiro de Lovable: IA, build, telemetría y docs                              | S3, S4     | inline | —      |
 | T10 | Retiro de Lovable: autenticación y rutas protegidas sin login                | S4, S5     | inline | —      |
+| T11 | Ampliar el contrato del plan: personajes, decorados y tarjetas de capítulo    | S1, S2     | inline | 612b949 |
+| T12* | Packs de estilo (`packs.mjs`) y pack 2D `cartoon`                          | S1, S2     | inline | 999252f |
+| T14 | Compuerta de revisión antes de gastar CPU en el render (`check`)              | S2         | inline | a928b81 |
+| T15 | Pack `explainer`: estilo explicativo animado                                  | S1, S2     | inline | —      |
+| T16 | `plan` se niega a reutilizar un plan de otro audio                            | S2, S7     | inline | —      |
+
+\* El número de T12 no quedó registrado en este documento cuando se hizo el trabajo; se asigna el
+primero libre. T13 tampoco tiene registro, así que la numeración continúa desde T14.
 
 ## Log
 
@@ -77,12 +85,20 @@ Feature branch: `feat/cli-video-sin-lovable` · Entrega en work-unit commits · 
 
 ### Cortes de entrega
 
-- Commit `8e1689d`: corrección del worker de render (defecto de despliegue verificado con Docker).
-- Commit `4e5440a`: CLI + kit + composición + documentación. Supera las 400 líneas porque el kit es
-  una **portación** de ~2.200 líneas ya existentes en la referencia, no código nuevo; el código original
-  de esta unidad es `PlanVideo.tsx`, `plan.ts`, `cli.mjs` y los cuatro módulos de `video/lib/`.
-- Próximo corte: retiro de Lovable (T9 IA/build/telemetría y T10 auth), que conviene separar en dos
-  commits por área de riesgo.
+- `8e1689d`: corrección del worker de render (defecto de despliegue verificado con Docker).
+- `4e5440a`: CLI + kit + composición + documentación.
+- `98b78f7`, `5c8bf99`, `ac8f3ce`, `d2a8c27`: correcciones de la revisión visual (huecos, cámara,
+  subtítulos), retiro de Lovable en IA/telemetría/build y cierre de T9.
+- `612b949`, `290b99e`, `a928b81`, `999252f`: contrato ampliado (T11), orden acordado, compuerta de
+  revisión (T14) y packs de estilo con el pack 2D `cartoon` (T12\*).
+- `dfa46f6`: guard del plan contra audio regenerado (T16) y reconciliación de este documento.
+
+La rama suma **~7.280 líneas nuevas en `video/` sobre 11 commits** (7.915 en total contando `src/`,
+`public/`, `render-worker/` y documentación), muy por encima de las 400 por corte. El corte por líneas
+no es la unidad de revisión acá: `video/styles/` (6 archivos) es una **portación** de la plantilla de
+referencia, no código nuevo. El código original de la rama es `PlanVideo.tsx`, `plan.ts`, `packs.mjs`,
+`cli.mjs` y los módulos de `video/lib/`. Del lado de la app el balance es negativo: `src/` queda en
+−37 neto porque se retiró Lovable, y `public/` solo agrega los 22 SFX del kit.
 
 - **L8** (video entregado) — `video/out/jonas-y-los-tres-dias-dentro-del-pez/video.mp4`: 75.968 s,
   1080×1920, 30 fps, h264 + aac estéreo, 16.2 MB. Los 12 stills regenerados son byte-idénticos a los
@@ -122,3 +138,51 @@ Feature branch: `feat/cli-video-sin-lovable` · Entrega en work-unit commits · 
   contador con estilo del otro pack, tarjetas de capítulo por debajo de los subtítulos y un `quote` sin
   `lines` que rompía el render. Los cuatro corregidos; el último además con normalización por tipo y
   tests propios en `video/lib/plan-build.test.mjs`.
+- **L19** (estado tras el reinicio del 2026-12-08, reconstruido desde el repositorio) — había dos hilos
+  abiertos y ninguno cerrado:
+  1. **Referencias nuevas** (13:39–13:49): `work/reference-videos/menu4d.mp4` y
+     `work/reference-videos/datoscuriosos.mp4` con sus hojas de contacto en `work/reference-videos/frames/`.
+     Es el hilo «explicativo animado» de L16, pero **no quedó ninguna decisión registrada**: no se sabe
+     qué estilo se iba a extraer ni si se iba a crear un pack nuevo.
+  2. **Short en curso «No tengas miedo por tus hijos»** (14:09–14:10): `video/out/no-tengas-miedo-por-tus-hijos/`
+     tiene `script.txt` (6 líneas, cierre en Isaías 49:25), `plan.json` (pack `religion`, 19.614 s)
+     y `captions.json` con alineación real. **Falta el audio**: el plan apunta a
+     `videos/no-tengas-miedo-por-tus-hijos/voz.mp3` y ese archivo no existe en `public/`, así que no hay
+     stills ni MP4, y el paso `voice` no se puede repetir porque `ELEVENLABS_API_KEY` ya no está en el
+     entorno (mismo bloqueo que L7).
+  Además `work/` quedó sin versionar (2 MP4 de referencia + 6 jpg de hojas de contacto).
+- **L20** (reconciliación del 2026-12-08 tras el reinicio) — la tabla de tareas había quedado
+  desfasada: los commits `612b949` (contrato ampliado = T11, ver L14), `999252f` (packs de estilo y
+  pack `cartoon`) y `a928b81` (compuerta de revisión = T14, ver `290b99e`) ya estaban hechos sin fila
+  propia. Se agregaron T11, T12\* y T14 como hechos y T15 como pendiente.
+  Análisis de las dos referencias nuevas a partir de sus hojas de contacto (evidencia para T15):
+  1. `menu4d.mp4` — explicativo **de producto en UI oscura**: fondo azul con bokeh, mockups de celular
+     con interfaz real, etiqueta de sección arriba a la izquierda (`01 ESCANEA`, `02 CARTA`,
+     `03 QUÉ PIDO?`), animaciones de UI (contadores, anillos, resaltados naranjas) y subtítulo centrado
+     abajo con una **palabra clave resaltada** (naranja sobre blanco). Sin personaje; todo es plano y
+     determinista, así que encaja con el kit SVG/React.
+  2. `datoscuriosos.mp4` — explicativo **3D low-poly en perspectiva**: escenarios de casa y paneles
+     solares, flechas animadas de flujo de energía, rótulos en mayúsculas sobre la escena y píldoras de
+     dato (`12p` verde, `26p` rojo) con cámara haciendo zoom y paneo. Es un salto de arquitectura
+     respecto del kit actual (necesita escenarios 3D, no SVG plano).
+  El hilo 2 (short «No tengas miedo por tus hijos») sigue bloqueado: no hay `ELEVENLABS_API_KEY`
+  exportada ni archivo de audio, así que el paso `voice` no se puede repetir.
+- **L21** (defecto del flujo detectado al revisar el desbloqueo del short) — `stepVoice` reescribe
+  `captions.json` y el audio, pero `stepPlan` sin `--force` **reutiliza el `plan.json` existente**, que
+  embebe las captions y los frames del audio anterior. Después de regenerar la voz el plan queda
+  desincronizado en silencio: la única red es la regla `duration-mismatch` de `check`, y solo caza
+  diferencias de duración, no un corrimiento de palabras. Procedimiento obligatorio tras `voice`:
+  `voice` → `plan --force` → `check` → `stills` → `render`.
+  Verificado además que `resolveProvider()` sí resuelve (`opencode-go` / `deepseek-v4.1-flash`) y que
+  `resolveVoice()` no: el `.env` del proyecto no tiene `ELEVENLABS_API_KEY`.
+- **L22** (T16 hecho) — `planIsStale()` en `video/lib/plan-build.mjs` compara las captions que embebe
+  el plan contra el `captions.json` actual, y `stepPlan` se niega a reutilizar el plan cuando no
+  coinciden, con el mensaje que indica `plan --force`. Documentado en `video/README.md`. Tests: 4 nuevos
+  en rojo antes del cambio y 22/22 en verde después (11/11 la suite de la app).
+  **Encontró un desync real en el short pendiente**: `plan.json` (14:09) se armó con una alineación de
+  19,614 s y el `captions.json` actual describe 31,538 s para las mismas 83 palabras — el mismo guion
+  leído a otra velocidad. Renderizar eso daba un video corrido respecto del audio, y la compuerta
+  `check` no lo veía porque la duración del plan y la del último subtítulo del propio plan coinciden.
+  Estado del short: guion, plan viejo y captions de otro audio; sin audio, sin render. Los stills y la
+  hoja de contacto generados a las 16:53 son de ese plan viejo, así que sirven como referencia visual
+  pero no como verificación del entregable final.

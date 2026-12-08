@@ -246,6 +246,23 @@ function normalizeCard(c, duration) {
   };
 }
 
+/**
+ * El plan embebe las captions del audio que lo originó, y de ellas salen los frames de cada escena.
+ * Si la voz se regeneró, esas captions ya no son las del audio actual: reutilizar el plan deja los
+ * frames corridos en silencio. Devuelve true cuando el plan pertenece a otro audio.
+ */
+export function planIsStale(plan, captions) {
+  const embedded = plan?.captions;
+  if (!Array.isArray(embedded) || !Array.isArray(captions)) return false;
+  if (embedded.length !== captions.length) return true;
+  return embedded.some(
+    (word, i) =>
+      word?.text !== captions[i]?.text ||
+      word?.startMs !== captions[i]?.startMs ||
+      word?.endMs !== captions[i]?.endMs,
+  );
+}
+
 /** Falla temprano si el plan no se puede renderizar. */
 export function validatePlan(raw, duration, packName = DEFAULT_PACK) {
   const pack = getPack(packName);

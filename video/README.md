@@ -45,6 +45,10 @@ node video/cli.mjs render --slug jonas-y-los-tres-dias-dentro-del-pez
 `check` es la compuerta de revisión: corre reglas deterministas sobre el plan y los stills y corta el
 render si algo está mal. `render` la ejecuta solo, salvo que pases `--force`.
 
+Si regenerás la voz, **el plan viejo queda invalidado**: embebe las captions del audio anterior y de
+ellas salen los frames de cada escena. `plan` lo detecta y se niega a reutilizarlo, así que después de
+`voice` hay que correr `plan --force` antes de `stills` o `render`.
+
 | Regla                           | Qué detecta                                       |
 | ------------------------------- | ------------------------------------------------- |
 | `empty-scene`                   | escena que no dibuja nada                         |

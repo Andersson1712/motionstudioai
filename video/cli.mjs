@@ -22,7 +22,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
-import { validatePlan, writePlan, writeScript } from "./lib/plan-build.mjs";
+import { planIsStale, validatePlan, writePlan, writeScript } from "./lib/plan-build.mjs";
 import { checkPlan, checkStills, formatProblems } from "./lib/qc.mjs";
 import { DEFAULT_PACK, PACK_NAMES } from "./packs.mjs";
 import { synthesize } from "./lib/voice.mjs";
@@ -116,6 +116,13 @@ async function stepPlan(slug, opts = {}) {
   const script = read(p.script, "script.txt").trim();
   if (existsSync(p.plan) && !opts.force) {
     const plan = JSON.parse(readFileSync(p.plan, "utf8"));
+    const captions = existsSync(p.captions) ? JSON.parse(readFileSync(p.captions, "utf8")) : [];
+    if (planIsStale(plan, captions)) {
+      throw new Error(
+        `El plan de ${slug} se armó con las captions de otro audio (la voz se regeneró), así que sus ` +
+          `frames no coinciden con el audio actual. Corré "plan --slug ${slug} --force" para rehacerlo.`,
+      );
+    }
     const out = { ...plan, duration: plan.duration ?? readDuration(p) };
     validatePlan({ scenes: out.scenes, keywords: out.keywords }, out.duration);
     console.log("Plan existente reutilizado (usa --force para rehacerlo).");
