@@ -64,9 +64,9 @@ Feature branch: `feat/cli-video-sin-lovable` · Entrega en work-unit commits · 
 | T12* | Packs de estilo (`packs.mjs`) y pack 2D `cartoon`                          | S1, S2     | inline | 999252f |
 | T14 | Compuerta de revisión antes de gastar CPU en el render (`check`)              | S2         | inline | a928b81 |
 | T15 | Pack `explainer` con el diseño de `menu4d` (UI oscura)                            | S1, S2, S8  | inline | 5e8d760 |
-| T20 | Contenido real dentro de los mockups, no barras de relleno                        | S8, S10     | inline | —      |
-| T21 | Sujeto con significado según el guion (hoy es una esfera genérica)                | S8, S10     | inline | —      |
-| T22 | El texto del plan no puede pisar los mockups                                      | S8          | inline | —      |
+| T20 | Contenido real dentro de los mockups, no barras de relleno                        | S8, S10     | inline | c4c7439      |
+| T21 | Sujeto con significado según el guion (hoy es una esfera genérica)                | S8, S10     | inline | 095904c      |
+| T22 | El texto del plan no puede pisar los mockups                                      | S8          | inline | f8289ce      |
 | T23 | Pista celestial propia, por defecto en los videos bíblicos                        | S12         | inline | 40bbb55 |
 | T24 | Aceptar un guion provisto por el usuario en vez de inventarlo                     | S13         | inline | 27613f4 |
 | T25 | Pista con timbre de piano y notas cortas                                          | S14         | inline | 2732bf0 |
@@ -395,3 +395,29 @@ abren un tramo 5).
 | 2     | Packs, compuerta, desligue de Lovable, pack explainer      | S4, S8-S11     | 5e8d760 |
 | 3     | Narrativa bíblica, pista propia y guion del usuario        | S10-S13        | 1aa0a41 |
 | 4     | Pulido de audio y subtítulos, título y código muerto       | S12, S14, S15  | 2a5d588 |
+| 4b    | Fidelidad del pack explainer: palabras, sujeto y reparto    | S8, S10        | 095904c |
+- **L35** (T20, T21 y T22 hechos) — el pack `explainer` dejó de ser un esqueleto. Los tres pedidos
+  tenían la misma causa: el plan no llevaba palabras para el mockup, así que el componente no tenía
+  qué dibujar y ponía barras. `Figure` gana `title` y `rows`; el prompt del pack las pide como palabras
+  reales del guion y el pack bíblico las descarta (son personas, no pantallas).
+  - **T20** (`c4c7439`): el celular dibuja el titular en el encabezado y cada renglón con su palabra.
+    El ancho vive en `styles/explainer/layout.mjs` (`ROW`, `cutAtWord`, `fitRow`) y lo usan el plan y el
+    dibujo: un `plan.json` editado a mano no pasa por la normalización, así que el renderer recorta otra
+    vez. El corte es en el límite de palabra: «Milanesa napolitana» se corta en «Milanesa», no por la
+    mitad. Primera verificación fallida: la palabra se metía debajo del chip naranja de la fila, porque
+    el renderer confiaba en el plan.
+  - **T21** (`095904c`): `subjectInitials()` convierte la «esfera genérica» en las iniciales de la
+    palabra que la miniatura etiqueta, salteando partículas («Lo de Moni» → LM). Se calcula sobre el
+    texto ya recortado para que inicial y palabra no se contradigan.
+  - **T22** (`f8289ce`): `explainerSceneLayout()` decide el reparto vertical: con mockup y texto, el
+    mockup baja a 1620 y el texto se queda en la franja 190-430; sin texto queda como estaba.
+  - **Defecto que encontró la verificación visual, no los tests**: `safeItemY` devolvía el default sin
+    pasarlo por la banda, así que el titular seguía dibujándose en 760 aunque la escena le hubiera dado
+    430. Ahora el default también es una posición y se acota.
+  - 13 tests nuevos en total (119 en verde). Verificado sobre los stills de 2 s del pack explicativo.
+- **L36** (deuda de fidelidad, lo que queda) — el renglón del celular está acotado a 16 caracteres
+  porque la zona de texto de la fila mide 188 px entre la miniatura y el chip; «Milanesa napolitana»
+  completo no entra y se lee «Milanesa». El prompt pide renglones de 2 a 4 palabras, que sí entran. Si
+  se quiere el nombre completo, hay que mover el chip de precio o bajar la fuente: es una decisión de
+  diseño, no un bug.
+
