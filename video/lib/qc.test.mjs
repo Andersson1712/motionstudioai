@@ -9,7 +9,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import test from "node:test";
 
-import { checkPlan, checkStills } from "./qc.mjs";
+import { CAPTION_BAND, checkPlan, checkStills } from "./qc.mjs";
 
 const captions = [
   { text: "Tres", startMs: 0, endMs: 500 },
@@ -53,15 +53,31 @@ test("una escena sin figura, sin decorado y sin elementos es un error", () => {
   assert.ok(codes(plan).includes("empty-scene"));
 });
 
+// S15: los subtítulos viven en el centro, un poco por debajo (ver lib/caption-layout.mjs).
+// La banda de la compuerta se mudó con ellos: si se quedaba arriba, la zona nueva quedaba
+// sin protección y estos casos lo único que probaban era la banda vieja.
 test("un elemento dentro de la banda de subtítulos es un error", () => {
   const plan = planOk();
-  plan.scenes[0].items = [{ t: "text", at: 0, text: "Hola", x: 540, y: 300 }];
+  // Primera línea del bloque de texto, que ahora arranca un poco debajo del centro del cuadro.
+  plan.scenes[0].items = [
+    { t: "text", at: 0, text: "Hola", x: 540, y: CAPTION_BAND.top + 20 },
+  ];
   assert.ok(codes(plan).includes("caption-collision"));
+});
+
+// El peor caso es el que más importa: si la banda se calculara para una sola línea, un subtítulo
+// de tres se saldría por abajo y la compuerta no vería la colisión.
+test("un elemento en la última línea de la banda es un error", () => {
+  const plan = planOk();
+  plan.scenes[0].items = [{ t: "text", at: 0, text: "Hola", x: 540, y: CAPTION_BAND.bottom }];
+  const found = checkPlan(plan).find((p) => p.code === "caption-collision");
+  assert.ok(found, "se esperaba caption-collision en la última línea de la banda");
+  assert.equal(found.level, "error");
 });
 
 test("un elemento por debajo de la banda de subtítulos no colisiona", () => {
   const plan = planOk();
-  plan.scenes[0].items = [{ t: "text", at: 0, text: "Hola", x: 540, y: 700 }];
+  plan.scenes[0].items = [{ t: "text", at: 0, text: "Hola", x: 540, y: 1500 }];
   assert.ok(!codes(plan).includes("caption-collision"));
 });
 

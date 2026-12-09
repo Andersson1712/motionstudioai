@@ -1,6 +1,7 @@
 import React from "react";
 import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import type { Caption } from "@remotion/captions";
+import { CAPTION_LAYOUT, captionHeight } from "../../lib/caption-layout.mjs";
 import { C, clamp, FONT } from "./kit";
 
 type Word = { text: string; start: number; end: number };
@@ -45,14 +46,16 @@ export const toChunks = (words: Word[], max = 6): Chunk[] => {
   return out;
 };
 
-// Subtítulo karaoke arriba: lo dicho en gris, la palabra actual en blanco,
-// las palabras clave con caja de selección azul (con tiradores en las esquinas).
+// Subtítulo karaoke: lo dicho en gris, la palabra actual en blanco, las palabras clave con caja
+// de selección azul (con tiradores en las esquinas). Va al centro del cuadro, un poco por debajo
+// del centro (S15); la geometría vive en lib/caption-layout.mjs porque la compuerta de revisión
+// usa la misma banda para detectar colisiones.
 export const Captions: React.FC<{
   captions: Caption[];
   keywords: string[];
   top?: number;
   max?: number;
-}> = ({ captions, keywords, top = 250, max = 6 }) => {
+}> = ({ captions, keywords, top = CAPTION_LAYOUT.top, max = CAPTION_LAYOUT.maxLines }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const ms = (f / fps) * 1000;
@@ -65,32 +68,36 @@ export const Captions: React.FC<{
   );
   if (idx < 0) return null;
   const chunk = chunks[idx];
+  const pad = CAPTION_LAYOUT.pad;
   return (
     <AbsoluteFill style={{ alignItems: "center" }}>
+      {/* Fondo suave detrás del texto, no un degradado que oscurece media pantalla: con los
+          subtítulos arriba el velo salía del borde superior del cuadro; en el centro eso teñiría
+          el cielo y las figuras. Este se apoya solo en la zona del bloque. */}
       <div
         style={{
           position: "absolute",
-          top: 0,
+          top: top - pad,
           left: 0,
           right: 0,
-          height: top + 300,
+          height: captionHeight(max) + pad * 2,
           background:
-            "linear-gradient(rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.25) 55%, rgba(0,0,0,0) 100%)",
+            "radial-gradient(ellipse 62% 55% at 50% 50%, rgba(0,0,0,0.42) 0%, rgba(0,0,0,0.22) 58%, rgba(0,0,0,0) 100%)",
         }}
       />
       <div
         style={{
           position: "absolute",
           top,
-          width: 900,
+          width: CAPTION_LAYOUT.width,
           display: "flex",
           flexWrap: "wrap",
           justifyContent: "center",
           columnGap: 16,
           rowGap: 4,
           fontFamily: FONT,
-          fontSize: 48,
-          lineHeight: 1.3,
+          fontSize: CAPTION_LAYOUT.fontSize,
+          lineHeight: CAPTION_LAYOUT.lineHeight,
         }}
       >
         {chunk.words.map((w, i) => {

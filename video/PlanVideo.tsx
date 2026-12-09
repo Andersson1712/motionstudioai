@@ -63,7 +63,16 @@ import { Subject as ExplainerSubject } from "./styles/explainer/subjects";
 import { Prop as ExplainerProp } from "./styles/explainer/props";
 import { Item as ExplainerItem } from "./styles/explainer/items";
 import { transitionStyle } from "./lib/transition.mjs";
-import type { Figure, Plan, PlanItem, PlanScene, PlanTransition, SetPiece } from "./plan";
+import { visibleItems } from "./lib/caption-dedupe.mjs";
+import type {
+  Caption,
+  Figure,
+  Plan,
+  PlanItem,
+  PlanScene,
+  PlanTransition,
+  SetPiece,
+} from "./plan";
 
 /** Volumen por efecto, igual que en la referencia. */
 const VOL: Record<string, number> = {
@@ -323,16 +332,21 @@ const ReligionFigure: React.FC<{ fig: Figure }> = ({ fig }) => {
   );
 };
 
-const Scene: React.FC<{ scene: PlanScene; d: number; pack: PackName; index?: number }> = ({
-  scene,
-  d,
-  pack,
-  index = 0,
-}) => {
+const Scene: React.FC<{
+  scene: PlanScene;
+  d: number;
+  pack: PackName;
+  index?: number;
+  captions?: Caption[];
+}> = ({ scene, d, pack, index = 0, captions }) => {
   const cam = scene.camera ?? {};
   const from = cam.from ?? DEFAULT_CAM;
   const to = cam.to ?? [from[0], from[1] - 20, from[2] * 0.97];
   const figures = scene.figures ?? (scene.figure && scene.figure !== "none" ? [scene.figure] : []);
+  // Un ítem de texto que repite lo que el subtítulo ya dice se lee como un subtítulo duplicado
+  // desde que el subtítulo vive en el centro (S15). El pack `explainer` tiene sus propios gráficos
+  // y sus propios subtítulos: la regla no lo toca.
+  const items = pack === "explainer" ? (scene.items ?? []) : visibleItems(scene, captions);
   return (
     <>
       {pack === "explainer" && scene.kicker ? (
@@ -416,7 +430,7 @@ const Scene: React.FC<{ scene: PlanScene; d: number; pack: PackName; index?: num
               <ReligionFigure key={i} fig={f} />
             ),
           )}
-          {(scene.items ?? []).map((it, i) => (
+          {items.map((it, i) => (
             <Item key={i} item={it} pack={pack} />
           ))}
         </Screen>
@@ -453,7 +467,7 @@ export const PlanVideo: React.FC<{ plan: Plan }> = ({ plan }) => {
           <React.Fragment key={i}>
             <Sequence from={from} durationInFrames={d}>
               <Wrap tr={scene.tr}>
-                <Scene scene={scene} d={d} pack={pack} index={i} />
+                <Scene scene={scene} d={d} pack={pack} index={i} captions={plan.captions} />
               </Wrap>
             </Sequence>
             {(scene.sfx ?? []).map((name, k) => (
@@ -472,7 +486,9 @@ export const PlanVideo: React.FC<{ plan: Plan }> = ({ plan }) => {
       {pack === "explainer" ? (
         <ExplainerCaptions captions={plan.captions} keywords={plan.keywords} />
       ) : (
-        <Captions captions={plan.captions} keywords={plan.keywords} top={190} max={3} />
+        // La posición, el ancho y el máximo de líneas salen de lib/caption-layout.mjs: la misma
+        // geometría que usa la regla `caption-collision` de la compuerta (S15).
+        <Captions captions={plan.captions} keywords={plan.keywords} />
       )}
     </AbsoluteFill>
   );
