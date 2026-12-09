@@ -2,6 +2,7 @@
 import { readdirSync } from "node:fs";
 import path from "node:path";
 import { chat, parseJson } from "./ai.mjs";
+import { CAPTION_BAND, CAPTION_CLEARANCE } from "./caption-layout.mjs";
 import { DEFAULT_PACK, getPack } from "../packs.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..", "..");
@@ -58,6 +59,11 @@ export function buildPlanPrompt(script, duration, packName = DEFAULT_PACK) {
     .filter((f) => f.endsWith(".wav"))
     .map((f) => f.replace(/\.wav$/, ""))
     .join(", ");
+  // Los decorados tampoco pueden caer sobre los subtítulos: la franja sale del módulo compartido
+  // con el renderer y la compuerta, así que mover el texto mueve también lo que el prompt pide.
+  const captionFree = CAPTION_CLEARANCE;
+  const setYRule = `x entre 100 y 980. En y, dejá libre la franja de los subtítulos
+  (${CAPTION_BAND.top}-${CAPTION_BAND.bottom}): usá y entre 850 y ${CAPTION_BAND.top - captionFree}, o entre ${CAPTION_BAND.bottom + captionFree} y 1500`;
   return [
     {
       role: "system",
@@ -85,7 +91,7 @@ ${figuresLabel}: ${figuresRule}.
 
 ${setsLabel}: ${setsRule}.
 - ${pack.setsHint}.
-- Coordenadas: x entre 100 y 980, y entre 850 y 1500.
+- Coordenadas: ${setYRule}.
 
 ELEMENTOS GRÁFICOS ("items"), máximo 2 por escena:
 - name (nombre o título, máximo dos veces en el video), counter (número con unidad), countpill,

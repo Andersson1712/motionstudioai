@@ -412,7 +412,7 @@ export const Temple: React.FC = () => {
 };
 
 // ---------- Personajes ----------
-export type Kind = "noah" | "man" | "jesus" | "david" | "pedro" | "shadow" | "crowd1" | "crowd2";
+export type Kind = "noah" | "man" | "jesus" | "david" | "pedro" | "crowd1" | "crowd2";
 export type Pose = "idle" | "raise" | "point" | "cross" | "pray" | "chest" | "cup" | "plant";
 type Look = {
   robe: string;
@@ -463,7 +463,6 @@ const LOOK: Record<Kind, Look> = {
     beard: "#bdbdbd",
     bald: true,
   },
-  shadow: { robe: "#262438", robe2: "#1b1a2a", sash: "#262438", skin: "#3a3650", hair: "#1a1828" },
   crowd1: { robe: "#b46a3c", robe2: "#94542e", sash: "#e6d2a8", skin: "#d9a27a", hair: "#3a2414" },
   crowd2: { robe: "#5a6fa8", robe2: "#465788", sash: "#e6d2a8", skin: "#c99068", hair: "#2a1a10" },
 };
@@ -564,7 +563,6 @@ export const Person: React.FC<{
         <circle cx={ex + 2} cy={-459} r={2.2} fill="#fff" />
       </g>
     );
-  const shadowKind = kind === "shadow";
   return (
     <g
       transform={`translate(${x},${y + bob}) scale(${(flip ? -1 : 1) * s},${s}) rotate(${tilt})`}
@@ -602,17 +600,15 @@ export const Person: React.FC<{
             opacity={0.7}
           />
         ))}
-        {!back && !shadowKind && <path d="M-60,-386 L-28,-388 L74,-206 L44,-194 Z" fill={L.sash} />}
-        {!shadowKind && (
-          <rect
-            x={-82}
-            y={-216}
-            width={164}
-            height={16}
-            rx={7}
-            fill={kind === "jesus" ? "#d9a640" : "#5e3a20"}
-          />
-        )}
+        {!back && <path d="M-60,-386 L-28,-388 L74,-206 L44,-194 Z" fill={L.sash} />}
+        <rect
+          x={-82}
+          y={-216}
+          width={164}
+          height={16}
+          rx={7}
+          fill={kind === "jesus" ? "#d9a640" : "#5e3a20"}
+        />
         <rect x={-16} y={-414} width={32} height={34} fill={L.skin} />
       </g>
       {pose !== "cross" && pose !== "pray" && arm(-1, al, ll, "la", true)}
@@ -625,14 +621,6 @@ export const Person: React.FC<{
           fill={L.hair}
         />
       )}
-      {shadowKind ? (
-        <g>
-          <path d="M-72,-400 Q-80,-540 0,-545 Q80,-540 72,-400 Z" fill="#1a1828" />
-          <ellipse cx={0} cy={-450} rx={42} ry={50} fill="#0a0912" />
-          <circle cx={-15} cy={-455} r={4} fill="#d8d0ff" opacity={0.5} />
-          <circle cx={15} cy={-455} r={4} fill="#d8d0ff" opacity={0.5} />
-        </g>
-      ) : (
         <g>
           <circle cx={0} cy={-455} r={57} fill={back ? L.hair : L.skin} />
           {!back && (
@@ -716,7 +704,6 @@ export const Person: React.FC<{
             </>
           )}
         </g>
-      )}
     </g>
   );
 };

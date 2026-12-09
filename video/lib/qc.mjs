@@ -8,9 +8,13 @@
  * ¿se ve algo?, ¿los subtítulos pisan algo?
  */
 import { execFileSync } from "node:child_process";
+import { CAPTION_BAND } from "./caption-layout.mjs";
 
-/** Banda que ocupan los subtítulos (top 190, hasta tres líneas). */
-const CAPTION_BAND = { top: 150, bottom: 520 };
+/**
+ * Banda que ocupan los subtítulos quemados. Sale del módulo compartido con el renderer: la
+ * geometría del texto y la regla que lo protege no se pueden escribir por separado (S15).
+ */
+export { CAPTION_BAND };
 /** Margen mínimo al borde del cuadro. */
 const SAFE_EDGE = 20;
 /** Ancho nativo aproximado de cada personaje, para calcular si se sale del cuadro. */
