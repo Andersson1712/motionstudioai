@@ -5,14 +5,49 @@
  */
 
 /** Moods del cielo: cada pack declara los suyos. */
-export type PlanSky = "sunset" | "storm" | "night" | "divine" | "day" | "dusk" | "room";
+export type PlanSky =
+  | "sunset"
+  | "storm"
+  | "night"
+  | "divine"
+  | "day"
+  | "dusk"
+  | "room"
+  | "ink"
+  | "amber"
+  | "ice"
+  | "violet";
 export type PlanTransition = "cut" | "fade" | "zoom";
 
-/** Personajes del kit. */
-export type FigureKind = "elder" | "jesus" | "noah" | "man" | "david" | "pedro";
+/** Sujetos del kit: personajes del bíblico/cartoon y piezas de interfaz del explicativo. */
+export type FigureKind =
+  | "elder"
+  | "jesus"
+  | "noah"
+  | "man"
+  | "david"
+  | "pedro"
+  | "phone"
+  | "card"
+  | "pill"
+  | "ring";
 
-/** Poses disponibles para los personajes de cuerpo entero. */
-export type FigurePose = "idle" | "raise" | "point" | "cross" | "pray" | "chest" | "cup" | "plant";
+/** Poses disponibles para los personajes de cuerpo entero y para los sujetos de interfaz. */
+export type FigurePose =
+  | "idle"
+  | "raise"
+  | "point"
+  | "cross"
+  | "pray"
+  | "chest"
+  | "cup"
+  | "plant"
+  | "enter"
+  | "tilt"
+  | "focus"
+  | "pulse"
+  | "scan"
+  | "confirm";
 
 export type Figure = {
   kind?: FigureKind;
@@ -47,7 +82,18 @@ export type SetPiece =
   | { t: "brick"; spot?: number; warm?: number }
   | { t: "curtain" }
   | { t: "tally"; x: number; y: number; n?: number; s?: number }
-  | { t: "question"; x: number; y: number; size?: number; at?: number };
+  | { t: "question"; x: number; y: number; size?: number; at?: number }
+  // Props de interfaz del pack explicativo.
+  | { t: "rows"; x?: number; y?: number; s?: number; n?: number }
+  | { t: "dashboard"; x?: number; y?: number; s?: number }
+  | { t: "tiles"; x?: number; y?: number; s?: number; n?: number }
+  | { t: "ticket"; x?: number; y?: number; s?: number }
+  | { t: "stars"; x?: number; y?: number; s?: number; n?: number }
+  | { t: "toast"; x?: number; y?: number; s?: number }
+  | { t: "badge"; x?: number; y?: number; s?: number }
+  | { t: "cue"; x?: number; y?: number; s?: number; rot?: number }
+  | { t: "qr"; x?: number; y?: number; s?: number }
+  | { t: "bar"; x?: number; y?: number; s?: number; k?: number };
 
 export type PlanItem =
   | { t: "name"; at?: number; text: string; sub?: string; size?: number }
@@ -64,6 +110,8 @@ export type PlanScene = {
   from: number;
   to: number;
   sky: PlanSky;
+  /** Kicker de sección (solo en el pack que lo declara): "ESCANEA", "CARTA"… */
+  kicker?: string;
   /** Ajustes del cielo (0..1 salvo donde se indique). */
   sun?: number;
   rain?: number;
@@ -86,7 +134,7 @@ export type PlanScene = {
 export type Plan = {
   title: string;
   /** Pack visual que interpreta escenas y personajes. */
-  pack?: "religion" | "cartoon";
+  pack?: "religion" | "cartoon" | "explainer";
   /** Duración total en segundos; la fija el audio de voz. */
   duration: number;
   /** Ruta dentro de public/, por ejemplo "videos/<slug>/voz.wav". */

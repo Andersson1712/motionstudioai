@@ -54,6 +54,14 @@ import {
   Prop,
 } from "./styles/cartoon/cartoon";
 import { Captions } from "./styles/religion/captions";
+import {
+  Bokeh as ExplainerBackground,
+  Captions as ExplainerCaptions,
+  Kicker,
+} from "./styles/explainer/kit";
+import { Subject as ExplainerSubject } from "./styles/explainer/subjects";
+import { Prop as ExplainerProp } from "./styles/explainer/props";
+import { Item as ExplainerItem } from "./styles/explainer/items";
 import { transitionStyle } from "./lib/transition.mjs";
 import type { Figure, Plan, PlanItem, PlanScene, PlanTransition, SetPiece } from "./plan";
 
@@ -80,7 +88,7 @@ const SFX_GAIN = 0.6;
 const DEFAULT_CAM: [number, number, number] = [W / 2, 1110, 1.06];
 
 /** Pack activo del plan. */
-type PackName = "religion" | "cartoon";
+type PackName = "religion" | "cartoon" | "explainer";
 
 const Screen: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <svg
@@ -111,6 +119,8 @@ const Wrap: React.FC<{ tr?: PlanTransition; children: React.ReactNode }> = ({ tr
 /** Un ítem del kit, posicionado como en la referencia. */
 const Item: React.FC<{ item: PlanItem; pack: PackName }> = ({ item, pack }) => {
   const delay = Math.round((item.at ?? 0) * 30);
+  // El pack explicativo tiene sus propios gráficos: interfaz oscura, naranja de acento.
+  if (pack === "explainer") return <ExplainerItem item={item} />;
   const cartoon = pack === "cartoon";
   switch (item.t) {
     case "name":
@@ -313,67 +323,105 @@ const ReligionFigure: React.FC<{ fig: Figure }> = ({ fig }) => {
   );
 };
 
-const Scene: React.FC<{ scene: PlanScene; d: number; pack: PackName }> = ({ scene, d, pack }) => {
+const Scene: React.FC<{ scene: PlanScene; d: number; pack: PackName; index?: number }> = ({
+  scene,
+  d,
+  pack,
+  index = 0,
+}) => {
   const cam = scene.camera ?? {};
   const from = cam.from ?? DEFAULT_CAM;
   const to = cam.to ?? [from[0], from[1] - 20, from[2] * 0.97];
   const figures = scene.figures ?? (scene.figure && scene.figure !== "none" ? [scene.figure] : []);
   return (
-    <Cam d={d} from={{ x: from[0], y: from[1], z: from[2] }} to={{ x: to[0], y: to[1], z: to[2] }}>
-      <Screen>
-        {pack === "cartoon" ? (
-          <Backdrop
-            mood={(scene.sky as never) ?? "day"}
-            sun={scene.sun ?? 1}
-            clouds={scene.rain ? 1.6 : 1}
-            hills={scene.hills !== false}
-          />
-        ) : (
-          <Sky
-            mood={scene.sky as never}
-            sun={scene.sun ?? (scene.sky === "night" ? 0 : 1)}
-            rain={scene.rain ?? (scene.sky === "storm" ? 0.7 : 0)}
-            rays={scene.rays ?? 0}
-            bolts={scene.bolts}
-            moon={scene.moon}
-            dim={scene.dim ?? 0}
-            hills={scene.hills !== false}
-            ground={scene.ground !== false}
-          />
-        )}
-        {(scene.sets ?? []).map((p, i) =>
-          pack === "cartoon" ? (
-            <Prop
-              key={i}
-              t={p.t}
-              x={(p.x as number) ?? 540}
-              y={(p.y as number) ?? 1450}
-              s={(p.s as number) ?? 1}
+    <>
+      {pack === "explainer" && scene.kicker ? (
+        <Kicker index={index} text={scene.kicker} />
+      ) : null}
+      <Cam
+        d={d}
+        from={{ x: from[0], y: from[1], z: from[2] }}
+        to={{ x: to[0], y: to[1], z: to[2] }}
+      >
+        <Screen>
+          {pack === "explainer" ? (
+            <ExplainerBackground mood={(scene.sky as never) ?? "night"} />
+          ) : pack === "cartoon" ? (
+            <Backdrop
+              mood={(scene.sky as never) ?? "day"}
+              sun={scene.sun ?? 1}
+              clouds={scene.rain ? 1.6 : 1}
+              hills={scene.hills !== false}
             />
           ) : (
-            <ReligionSet key={i} piece={p} />
-          ),
-        )}
-        {figures.map((f, i) =>
-          pack === "cartoon" ? (
-            <Chibi
-              key={i}
-              x={f.x ?? 430}
-              y={f.y ?? 1440}
-              s={(f.scale ?? 1) * 1.7}
-              kind={(f.kind ?? "hero") as never}
-              pose={(f.pose ?? "idle") as never}
-              flip={f.flip}
+            <Sky
+              mood={scene.sky as never}
+              sun={scene.sun ?? (scene.sky === "night" ? 0 : 1)}
+              rain={scene.rain ?? (scene.sky === "storm" ? 0.7 : 0)}
+              rays={scene.rays ?? 0}
+              bolts={scene.bolts}
+              moon={scene.moon}
+              dim={scene.dim ?? 0}
+              hills={scene.hills !== false}
+              ground={scene.ground !== false}
             />
-          ) : (
-            <ReligionFigure key={i} fig={f} />
-          ),
-        )}
-        {(scene.items ?? []).map((it, i) => (
-          <Item key={i} item={it} pack={pack} />
-        ))}
-      </Screen>
-    </Cam>
+          )}
+          {(scene.sets ?? []).map((p, i) =>
+            pack === "explainer" ? (
+              <ExplainerProp
+                key={i}
+                t={p.t}
+                x={(p.x as number) ?? 540}
+                y={(p.y as number) ?? 1100}
+                s={(p.s as number) ?? 1}
+                n={(p.n as number) ?? 0}
+                k={(p.k as number) ?? 0}
+                rot={(p.rot as number) ?? 0}
+              />
+            ) : pack === "cartoon" ? (
+              <Prop
+                key={i}
+                t={p.t}
+                x={(p.x as number) ?? 540}
+                y={(p.y as number) ?? 1450}
+                s={(p.s as number) ?? 1}
+              />
+            ) : (
+              <ReligionSet key={i} piece={p} />
+            ),
+          )}
+          {figures.map((f, i) =>
+            pack === "explainer" ? (
+              <ExplainerSubject
+                key={i}
+                x={f.x ?? 540}
+                y={f.y ?? 1400}
+                s={f.scale ?? 1}
+                kind={(f.kind ?? "phone") as never}
+                pose={(f.pose ?? "idle") as never}
+                flip={f.flip}
+                glow={f.glow ?? 0}
+              />
+            ) : pack === "cartoon" ? (
+              <Chibi
+                key={i}
+                x={f.x ?? 430}
+                y={f.y ?? 1440}
+                s={(f.scale ?? 1) * 1.7}
+                kind={(f.kind ?? "hero") as never}
+                pose={(f.pose ?? "idle") as never}
+                flip={f.flip}
+              />
+            ) : (
+              <ReligionFigure key={i} fig={f} />
+            ),
+          )}
+          {(scene.items ?? []).map((it, i) => (
+            <Item key={i} item={it} pack={pack} />
+          ))}
+        </Screen>
+      </Cam>
+    </>
   );
 };
 
@@ -400,7 +448,7 @@ export const PlanVideo: React.FC<{ plan: Plan }> = ({ plan }) => {
           <React.Fragment key={i}>
             <Sequence from={from} durationInFrames={d}>
               <Wrap tr={scene.tr}>
-                <Scene scene={scene} d={d} pack={pack} />
+                <Scene scene={scene} d={d} pack={pack} index={i} />
               </Wrap>
             </Sequence>
             {(scene.sfx ?? []).map((name, k) => (
@@ -416,7 +464,11 @@ export const PlanVideo: React.FC<{ plan: Plan }> = ({ plan }) => {
       })}
       <Vignette k={0.35} />
       <Grain k={0.06} />
-      <Captions captions={plan.captions} keywords={plan.keywords} top={190} max={3} />
+      {pack === "explainer" ? (
+        <ExplainerCaptions captions={plan.captions} keywords={plan.keywords} />
+      ) : (
+        <Captions captions={plan.captions} keywords={plan.keywords} top={190} max={3} />
+      )}
     </AbsoluteFill>
   );
 };

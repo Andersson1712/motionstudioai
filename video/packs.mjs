@@ -87,6 +87,67 @@ Personajes de cabeza grande sobre un fondo simple de cielo, pasto o interior. To
     },
     figureBox: { x: [240, 840], y: [1250, 1500] },
   },
+  /**
+   * Explicativo de producto: no hay personas dibujadas. El sujeto es la interfaz (el celular con
+   * la app abierta, una tarjeta, una píldora de estado, un anillo de progreso) y los decorados son
+   * props de UI. El look es de la referencia "menú 4D": azul noche con bokeh, naranja de acento.
+   */
+  explainer: {
+    name: "explainer",
+    label: "Explicativo de producto (UI oscura, bokeh azul noche, acento naranja)",
+    style: `Estilo visual: reel vertical 9:16 explicativo de producto, con acabado de aplicación real.
+Fondo azul noche casi negro con bokeh suave y una grilla de puntos tenue; el protagonista es la
+interfaz: pantallas oscuras de esquinas redondeadas, listas, tarjetas, botones y píldoras.
+Naranja como único acento, texto blanco. Nada de ilustraciones dibujadas ni personas.`,
+    skies: ["night", "ink", "amber", "ice", "violet"],
+    skiesHint: `"night" para el desarrollo, "ink" cuando el foco es la pantalla, "amber" para lo cálido o el
+  cierre, "ice" para datos y comparaciones, "violet" para el gancho`,
+    figures: ["phone", "card", "pill", "ring"],
+    figuresHint: `phone (celular con la app abierta), card (tarjeta de producto o de pedido), pill (píldora de
+  estado), ring (anillo de progreso o de tiempo)`,
+    figuresLabel: `SUJETOS ("figure")`,
+    figureRule: `este pack no tiene personas, el sujeto es la interfaz: varía entre phone, card, pill y ring según lo que se
+  cuenta, no repitas el mismo en todas las escenas`,
+    poses: ["idle", "enter", "tilt", "focus", "pulse", "scan", "confirm"],
+    posesHint: `idle (quieto), enter (entra deslizando), tilt (se inclina), focus (una fila o tarjeta se resalta),
+  pulse (late), scan (barrido de escaneo), confirm (tilde verde)`,
+    scaleRange: [0.85, 1.15],
+    sets: [
+      "rows",
+      "dashboard",
+      "tiles",
+      "ticket",
+      "stars",
+      "toast",
+      "badge",
+      "cue",
+      "qr",
+      "bar",
+    ],
+    setsHint: `rows (lista de platos), dashboard (panel de pedidos en cocina), tiles (grilla de productos),
+ticket (ticket con el total), stars (estrellas de reseña), toast (aviso con tilde),
+badge (etiqueta corta), cue (flecha que señala), qr (código con esquinas), bar (barra de progreso)`,
+    setsLabel: `PROPS DE UI ("sets")`,
+    setsRule: `son props de interfaz: acompañan al sujeto para que cada escena tenga un contexto distinto`,
+    setDefaults: {
+      rows: { x: 540, y: 1080 },
+      dashboard: { x: 540, y: 1010 },
+      tiles: { x: 540, y: 1050 },
+      ticket: { x: 540, y: 1080 },
+      stars: { x: 540, y: 1120 },
+      toast: { x: 540, y: 900 },
+      badge: { x: 540, y: 860 },
+      cue: { x: 780, y: 1130 },
+      qr: { x: 540, y: 1000 },
+      bar: { x: 540, y: 1240 },
+    },
+    figureBox: { x: [200, 880], y: [1250, 1500] },
+    themeHint: `Tema de producto o servicio contado a través de la interfaz: cada escena muestra en pantalla lo que
+  la narración dice en ese momento. Sin personas dibujadas, sin paisajes ilustrados y sin nada ajeno al tema.`,
+    kickerHint: `"kicker": etiqueta de sección en mayúsculas, de dos o tres palabras y sin numerar (el número lo pone
+  el código). Se repite igual en las escenas de la misma sección y cambia entre secciones. Ejemplos: "ESCANEA",
+  "CARTA", "QUÉ PIDO", "PEDIDO", "COCINA", "EL PAGO".`,
+  },
 };
 
 export const PACK_NAMES = Object.keys(PACKS);

@@ -41,6 +41,19 @@ que se recuerde. Nada inventado: si un dato es discutible, dilo en el propio tex
 export function buildPlanPrompt(script, duration, packName = DEFAULT_PACK) {
   const pack = getPack(packName);
   const themeRule = pack.themeHint ? `- ${pack.themeHint}\n` : "";
+  // El kicker de sección solo existe en los packs que lo declaran (explicativo); sin `kickerHint`
+  // el prompt de los otros dos queda byte por byte igual que antes.
+  const kickerRule = pack.kickerHint ? `- ${pack.kickerHint}\n` : "";
+  // Los textos de las secciones son del pack cuando el pack los redefine, y si no los de siempre.
+  const figuresLabel = pack.figuresLabel ?? 'PERSONAJES ("figure")';
+  const figuresRule =
+    pack.figureRule ?? "varía el personaje, no repitas el mismo en todo el video";
+  const posesList = pack.posesHint ?? pack.poses.join(", ");
+  const setsLabel = pack.setsLabel ?? 'DECORADOS ("sets")';
+  const setsRule =
+    pack.setsRule ?? "úsalos para que cada escena tenga un lugar distinto";
+  const scale = pack.scaleRange ?? [0.7, 1.5];
+  const kickerExample = pack.kickerHint ? `"kicker":"ESCANEA",` : "";
   const sfxList = readdirSync(SFX_DIR)
     .filter((f) => f.endsWith(".wav"))
     .map((f) => f.replace(/\.wav$/, ""))
@@ -59,18 +72,18 @@ ${script}
 """
 
 Divide el audio en 10 a 18 escenas que sigan lo que se dice. Reglas:
-${themeRule}- Cada escena dura entre 3 y 7 segundos. La primera empieza en 0 y la última termina en ${duration.toFixed(1)}.
+${themeRule}${kickerRule}- Cada escena dura entre 3 y 7 segundos. La primera empieza en 0 y la última termina en ${duration.toFixed(1)}.
 - "sky": ${pack.skiesHint}.
 - "at" es el segundo relativo al inicio de la escena en que aparece un elemento.
 
-PERSONAJES ("figure"): varía el personaje, no repitas el mismo en todo el video.
+${figuresLabel}: ${figuresRule}.
 - "kind": ${pack.figuresHint}.
-- "pose": ${pack.poses.join(", ")}.
+- "pose": ${posesList}.
 - Posición: x entre ${pack.figureBox.x[0]} y ${pack.figureBox.x[1]} (540 = centro), y entre ${pack.figureBox.y[0]} y ${pack.figureBox.y[1]},
-  "scale" entre 0.7 y 1.5 (1 = alto normal), "flip" para mirar al otro lado.
+  "scale" entre ${scale[0]} y ${scale[1]} (1 = alto normal), "flip" para mirar al otro lado.
 - Puedes usar "figures": [...] con dos personajes cuando haya diálogo, confrontación o multitud.
 
-DECORADOS ("sets"): úsalos para que cada escena tenga un lugar distinto.
+${setsLabel}: ${setsRule}.
 - ${pack.setsHint}.
 - Coordenadas: x entre 100 y 980, y entre 850 y 1500.
 
@@ -87,7 +100,7 @@ OTROS CAMPOS:
 - Solo texto que aparezca literalmente en el guion; no inventes citas ni cifras.
 
 Formato exacto:
-{"keywords":["palabras","clave"],"scenes":[{"from":0,"to":5.2,"sky":"${pack.skies[0]}","figure":{"kind":"${pack.figures[0]}","pose":"${pack.poses[0]}","x":430,"y":1440},"sets":[{"t":"${pack.sets[0]}"}],"items":[{"t":"name","at":0.4,"text":"TÍTULO"}],"sfx":["whoosh"],"tr":"fade","camera":{"from":[0.5,0.55,1.05],"to":[0.5,0.5,1.25]}}]}`,
+{"keywords":["palabras","clave"],"scenes":[{"from":0,"to":5.2,${kickerExample}"sky":"${pack.skies[0]}","figure":{"kind":"${pack.figures[0]}","pose":"${pack.poses[0]}","x":430,"y":1440},"sets":[{"t":"${pack.sets[0]}"}],"items":[{"t":"name","at":0.4,"text":"TÍTULO"}],"sfx":["whoosh"],"tr":"fade","camera":{"from":[0.5,0.55,1.05],"to":[0.5,0.5,1.25]}}]}`,
     },
   ];
 }
@@ -207,12 +220,13 @@ function normalizeItem(it, sceneIndex) {
 
 function normalizeFigure(f, pack) {
   if (!f || typeof f !== "object") return null;
+  const [scaleLo, scaleHi] = pack.scaleRange ?? [0.7, 1.5];
   return {
     kind: pack.figures.includes(f.kind) ? f.kind : pack.figures[0],
     pose: pack.poses.includes(f.pose) ? f.pose : pack.poses[0],
     x: clampNum(f.x, pack.figureBox.x[0], pack.figureBox.x[1], 430),
     y: clampNum(f.y, pack.figureBox.y[0], pack.figureBox.y[1], 1440),
-    scale: clampNum(f.scale, 0.7, 1.5, 1),
+    scale: clampNum(f.scale, scaleLo, scaleHi, 1),
     ...(f.flip ? { flip: true } : {}),
     ...(Number.isFinite(Number(f.glow)) ? { glow: clampNum(f.glow, 0, 1, 0) } : {}),
   };
@@ -288,10 +302,14 @@ export function validatePlan(raw, duration, packName = DEFAULT_PACK) {
       return true;
     });
     const tr = ["cut", "fade", "zoom"].includes(s.tr) ? s.tr : "cut";
+    // El kicker de sección es del pack que lo declara: en los otros el plan queda igual que antes.
+    const kicker =
+      pack.kickerHint && typeof s.kicker === "string" ? s.kicker.trim().slice(0, 32) : "";
     return {
       from,
       to,
       sky,
+      ...(kicker ? { kicker } : {}),
       ...(figures.length ? { figures } : single ? { figures: [single] } : {}),
       ...(sets.length ? { sets } : {}),
       ...(items.length ? { items } : {}),
