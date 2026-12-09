@@ -186,3 +186,14 @@ referencia, no código nuevo. El código original de la rama es `PlanVideo.tsx`,
   Estado del short: guion, plan viejo y captions de otro audio; sin audio, sin render. Los stills y la
   hoja de contacto generados a las 16:53 son de ese plan viejo, así que sirven como referencia visual
   pero no como verificación del entregable final.
+- **L23** (el desbloqueo de la voz falló, y apareció un problema más grave) — el valor que quedó en
+  `voz.txt` es el **ID de la clave**, no la clave: 64 caracteres que empiezan con `47f`. ElevenLabs
+  responde `api_key_id_used_as_api_key` ("API keys start with 'sk_'"). El intento no escribió nada:
+  `captions.json` y `plan.json` quedaron intactos, así que el siguiente intento sigue protegido por el
+  guard de T16.
+  Hallazgo de seguridad: **`.env` está versionado** (`git ls-files` lo lista en la raíz). Cargar ahí una
+  credencial la commitea. El commit `c3ad947` agrega las reglas de ignore (entorno, extensiones de
+  credenciales y `voz.txt`, que quedaba desprotegido en la raíz), pero **agregar la regla no destrackea
+  el archivo**: hace falta `git rm --cached`, que cambia la forma del repo para las otras máquinas y
+  para la sincronización con Lovable, así que no lo decide el agente. Si ese archivo ya tuvo alguna
+  credencial real, esas credenciales hay que rotarlas, no solo sacar el archivo.
