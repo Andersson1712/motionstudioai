@@ -428,13 +428,18 @@ const Scene: React.FC<{ scene: PlanScene; d: number; pack: PackName; index?: num
 export const PlanVideo: React.FC<{ plan: Plan }> = ({ plan }) => {
   const end = S(plan.duration);
   const music = plan.music;
+  // La pista propia vive en public/music/ y se nombra "music/<archivo>"; los SFX y las pistas
+  // viejas quedan en public/sfx/. Un nombre sin carpeta se resuelve como siempre.
+  const musicSrc = music
+    ? staticFile(music.src.includes("/") ? `${music.src}.wav` : `sfx/${music.src}.wav`)
+    : null;
   const pack: PackName = (plan.pack as PackName) ?? "religion";
   return (
     <AbsoluteFill style={{ background: "#05040a" }}>
       <Html5Audio src={staticFile(plan.audio)} />
-      {music ? (
+      {music && musicSrc ? (
         <Html5Audio
-          src={staticFile(`sfx/${music.src}.wav`)}
+          src={musicSrc}
           loop
           volume={(f) =>
             (music.vol ?? 0.06) * interpolate(f, [0, 20, end - 30, end], [0, 1, 1, 0], clamp)

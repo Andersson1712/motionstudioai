@@ -40,6 +40,7 @@ node video/cli.mjs plan   --slug jonas-y-los-tres-dias-dentro-del-pez [--force]
 node video/cli.mjs stills --slug jonas-y-los-tres-dias-dentro-del-pez [--times 1,3,6]
 node video/cli.mjs check  --slug jonas-y-los-tres-dias-dentro-del-pez
 node video/cli.mjs render --slug jonas-y-los-tres-dias-dentro-del-pez
+node video/cli.mjs music
 ```
 
 `check` es la compuerta de revisión: corre reglas deterministas sobre el plan y los stills y corta el
@@ -62,6 +63,37 @@ ellas salen los frames de cada escena. `plan` lo detecta y se niega a reutilizar
 Tests de la compuerta: `cd video && npm test`.
 
 Cada paso lee lo que dejó el anterior, así que se puede repetir solo el que falló.
+
+## La pista musical
+
+Todos los videos llevan la misma pista propia, `public/music/celestial.wav`, sintetizada por
+`video/lib/music.mjs` (sin servicios de audio, sin claves, sin descargas). `node video/cli.mjs music`
+la regenera; es determinista, así que dos corridas dan los mismos bytes. Si falta, `plan` la genera
+sola, y el pack bíblico la elige por defecto: los videos nuevos ya la traen sin pasar ninguna bandera.
+
+Qué es, en términos musicales:
+
+- **63 BPM, 4/4, 8 compases**, 30,48 s exactos (1.344.000 muestras a 44,1 kHz: el pulso son 42.000
+  muestras justas, así que el loop cierra sin quedar a mitad de muestra).
+- **Re mayor, vi–IV–I–V(sus4) | vi–IV–I–I**: Bm(add9) → G(add9) → D(add9) → Asus4 → Bm(add9) →
+  G(add9) → D(add9) → D(add9). El relativo menor abre con nostalgia, el IV sube, el I es casa y el V
+  queda suspendido (sin la tercera que pediría resolver), así que la vuelta al vi suena abierta y no
+  triste.
+- **Instrumentación**: pad cálido de senos con octava y quinta armónica (nada por debajo de G2 =
+  98 Hz, para no ensuciar la voz), dos campanas suaves por compás fuera del pulso, octava alta con
+  trémolo lento como brillo, aire filtrado y una reverb larga; sin batería.
+- **Mezcla**: se normaliza a -3 dBFS de pico y se suma con `music: { src: "music/celestial", vol:
+  0.06 }`, o sea -27 dBFS de pico y ~-40 dBFS de RMS bajo la narración. Sin agudos ásperos: lo que
+  queda arriba de 4 kHz está 26 dB abajo del resto y el centroide espectral ronda los 300 Hz.
+- **Loop sin clic**: las capas continuas son periódicas y tanto la cola de las notas como la de la
+  reverb se envuelven al inicio (`foldTail`), así que la última muestra continúa en la primera y el
+  video puede durar lo que sea.
+
+Los packs `cartoon` y `explainer` conservan su lecho anterior (`m_night`, en `public/sfx/`).
+`PlanVideo` resuelve un `src` con carpeta como `public/<src>.wav` y uno sin carpeta como
+`public/sfx/<src>.wav`, así que los planes viejos siguen renderizando igual.
+
+Test de la pista: `cd video && node --test lib/music.test.mjs`.
 
 ## Qué deja en disco
 
@@ -88,4 +120,6 @@ public/videos/<slug>/voz.mp3
 - `video/lib/render.mjs` — `@remotion/bundler` + `@remotion/renderer`, la misma ruta de código que
   usa el worker de Railway, para que stills, MP4 y editor coincidan.
 
-Los SFX son archivos ya sintetizados en `public/sfx/`; nunca se descargan.
+Los SFX son archivos ya sintetizados en `public/sfx/`; nunca se descargan. La pista de fondo, en
+`public/music/`, también se sintetiza en el repo (`video/lib/music.mjs`), no se descarga y no depende
+de ninguna API.

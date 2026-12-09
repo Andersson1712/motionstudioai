@@ -32,6 +32,13 @@ Feature branch: `feat/cli-video-sin-lovable` · Entrega en work-unit commits · 
 - **S11** — Todo el material tiene enfoque bíblico y transmite armonía y esperanza; ningún elemento ajeno
   al guion. Pedido textual: «todo es con un enfoque biblico debe trasnmitir armonia esperanza nose por que
   salia una cancha de futbol en el video».
+- **S12** — Cada video lleva una pista musical propia, celestial y nostálgica con esperanza, y esa misma
+  pista acompaña a los videos. Pedido textual: «me gustaria que en el siguiente video me generes una pista
+  entre algo celestial para que pueda acompañar al video y esta sea la pista que acompañe a los videos
+  debe ser entre nostalgica pero con algo de esperanza y celestial».
+- **S13** — El foco es contenido bíblico y el guion lo aporta el usuario; el video se genera a partir de ese
+  guion. Pedido textual: «ahorita nos vamos a centrar en contenido biblico para este tipo donde les pasare
+  el guion y en base a eso se genere el video». Deja en pausa el pack `explainer` (T20-T22), no lo cancela.
 
 ## Tasks
 
@@ -54,6 +61,8 @@ Feature branch: `feat/cli-video-sin-lovable` · Entrega en work-unit commits · 
 | T20 | Contenido real dentro de los mockups, no barras de relleno                        | S8, S10     | inline | —      |
 | T21 | Sujeto con significado según el guion (hoy es una esfera genérica)                | S8, S10     | inline | —      |
 | T22 | El texto del plan no puede pisar los mockups                                      | S8          | inline | —      |
+| T23 | Pista celestial propia, por defecto en los videos bíblicos                        | S12         | inline | —      |
+| T24 | Aceptar un guion provisto por el usuario en vez de inventarlo                     | S13         | inline | —      |
 | T17 | Quitar las tarjetas de capítulo: nada interrumpe el flujo                         | S9          | inline | ea35732 |
 | T18 | Personajes y escenas propios del guion, sin siluetas genéricas                    | S1, S10     | inline | —      |
 | T19 | Tema bíblico: armonía y esperanza, sin elementos ajenos al guion                   | S2, S11     | inline | caf9467 |

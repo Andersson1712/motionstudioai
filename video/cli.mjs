@@ -8,6 +8,7 @@
  *   node video/cli.mjs plan   --slug matusalen
  *   node video/cli.mjs stills --slug matusalen [--times 1,3,6]
  *   node video/cli.mjs render --slug matusalen
+ *   node video/cli.mjs music
  *
  * Un paso se puede repetir sin rehacer los anteriores: cada uno lee lo que dejó el previo.
  */
@@ -24,12 +25,16 @@ import {
 import path from "node:path";
 import { planIsStale, validatePlan, writePlan, writeScript } from "./lib/plan-build.mjs";
 import { checkPlan, checkStills, formatProblems } from "./lib/qc.mjs";
-import { DEFAULT_PACK, PACK_NAMES } from "./packs.mjs";
+import { DEFAULT_PACK, getPack, PACK_NAMES } from "./packs.mjs";
 import { synthesize } from "./lib/voice.mjs";
+import { TRACK_FILE, writeTrack } from "./lib/music.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const OUT = path.join(ROOT, "video", "out");
 const PUBLIC = path.join(ROOT, "public", "videos");
+/** Raíz de los estáticos: acá viven `sfx/` y la pista propia en `music/`. */
+const ASSETS = path.join(ROOT, "public");
+const MUSIC_FILE = path.join(ASSETS, `${TRACK_FILE}.wav`);
 
 const args = process.argv.slice(2);
 const cmd = args[0] ?? "help";
@@ -74,7 +79,37 @@ const read = (file, what) => {
   return readFileSync(file, "utf8");
 };
 
+/**
+ * Resuelve el `src` de la música igual que `PlanVideo.tsx`: con carpeta es `public/<src>.wav` (la pista
+ * propia vive en `public/music/`) y sin carpeta es `public/sfx/<src>.wav`, como los planes viejos.
+ */
+const musicFile = (src) =>
+  src.includes("/") ? path.join(ASSETS, `${src}.wav`) : path.join(ASSETS, "sfx", `${src}.wav`);
+
 // ---------- pasos ----------
+
+/**
+ * Pista celestial propia (S12): se sintetiza acá, sin servicios de audio ni claves. Determinista, así
+ * que regenerarla deja exactamente el mismo archivo.
+ */
+function stepMusic() {
+  const track = writeTrack({ publicDir: ASSETS });
+  const peak = 20 * Math.log10(track.peak);
+  const level = 20 * Math.log10(track.rms);
+  console.log(
+    `Pista celestial: ${path.relative(ROOT, track.file)} — ${track.seconds.toFixed(2)} s, ` +
+      `${track.sampleRate} Hz, ${track.channels} canal, pico ${peak.toFixed(1)} dBFS, ` +
+      `RMS ${level.toFixed(1)} dBFS`,
+  );
+  return track;
+}
+
+/** La pista es la misma para todos los videos: si falta, se genera al armar el plan. */
+function ensureMusic() {
+  if (existsSync(MUSIC_FILE)) return;
+  console.log("Falta la pista celestial: se genera ahora (una sola vez).");
+  stepMusic();
+}
 
 async function stepScript(topic, hints, pack = DEFAULT_PACK) {
   if (!topic) throw new Error('Falta --topic (por ejemplo --topic "Matusalén y el diluvio").');
@@ -113,6 +148,7 @@ function readDuration(p) {
 async function stepPlan(slug, opts = {}) {
   const pack = opts.pack ?? DEFAULT_PACK;
   const p = paths(slug);
+  ensureMusic();
   const script = read(p.script, "script.txt").trim();
   if (existsSync(p.plan) && !opts.force) {
     const plan = JSON.parse(readFileSync(p.plan, "utf8"));
@@ -142,7 +178,7 @@ async function stepPlan(slug, opts = {}) {
     audio: `videos/${slug}/voz.mp3`,
     captions: JSON.parse(read(p.captions, "captions.json")),
     keywords,
-    music: { src: "m_night", vol: 0.06 },
+    music: { ...getPack(pack).music },
     scenes,
   };
   writeFileSync(p.plan, JSON.stringify(plan, null, 2));
@@ -221,6 +257,11 @@ async function stepRender(slug, opts = {}) {
   const plan = JSON.parse(read(p.plan, "plan.json"));
   if (!existsSync(path.join(ROOT, "public", plan.audio)))
     throw new Error(`Falta el audio public/${plan.audio}.`);
+  if (plan.music && !existsSync(musicFile(plan.music.src)))
+    throw new Error(
+      `Falta la música ${path.relative(ROOT, musicFile(plan.music.src))}. ` +
+        `Corré "node video/cli.mjs music" para regenerar la pista celestial.`,
+    );
   const { renderVideo } = await import("./lib/render.mjs");
   console.log(`Renderizando ${plan.duration.toFixed(1)} s…`);
   await renderVideo(plan, p.video);
@@ -273,6 +314,9 @@ try {
     case "render":
       await stepRender(slugOf(), { force: args.includes("--force") });
       break;
+    case "music":
+      stepMusic();
+      break;
     case "run":
       await stepRun(flag("topic"), flag("hints"), flag("pack"));
       break;
@@ -288,6 +332,7 @@ try {
           "  stills  [--slug x] [--times 1,3,6]         stills + hoja de contacto",
           "  check   [--slug x]                        compuerta de revisión (plan + stills)",
           "  render  [--slug x] [--force]              MP4 final",
+          "  music                                     regenera la pista celestial propia",
           "",
           `  --pack: ${PACK_NAMES.join(" | ")} (por defecto ${DEFAULT_PACK})`,
         ].join("\n"),
