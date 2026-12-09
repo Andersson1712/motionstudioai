@@ -140,6 +140,91 @@ test("el prompt del plan no menciona tarjetas de capítulo", () => {
   assert.doesNotMatch(prompt, /card/i);
 });
 
+// S11: el pack bíblico no ofrece relleno. Una cancha de fútbol y unas siluetas genéricas no son
+// material bíblico ni salen del guion, así que el prompt no puede listarlos.
+test("el prompt del pack bíblico no ofrece la cancha ni las siluetas de relleno", () => {
+  const messages = buildPlanPrompt("Un guion bíblico sobre confiar a los hijos a Dios.", 10);
+  const prompt = messages.map((m) => m.content).join("\n\n");
+  assert.doesNotMatch(prompt, /\bfield\b/, "el decorado 'field' (cancha) no debe ofrecerse");
+  assert.doesNotMatch(prompt, /\bshadows\b/, "el decorado 'shadows' no debe ofrecerse");
+  assert.doesNotMatch(prompt, /\bshadow\b/, "el personaje 'shadow' no debe ofrecerse");
+  assert.doesNotMatch(prompt, /\bcrowd\b/, "el personaje 'crowd' no debe ofrecerse");
+});
+
+// S11: armonía y esperanza con enfoque bíblico, y nada ajeno a la narración. La instrucción vive en
+// el prompt; si alguien la borra, esto falla antes de que salga otro video fuera de tema.
+test("el prompt del pack bíblico exige tema bíblico, armonía y esperanza, sin elementos ajenos", () => {
+  const messages = buildPlanPrompt("Un guion bíblico sobre confiar a los hijos a Dios.", 10);
+  const prompt = messages.map((m) => m.content).join("\n\n");
+  assert.match(prompt, /bíblico/);
+  assert.match(prompt, /armonía y esperanza/);
+  assert.match(prompt, /ajeno a la narración/);
+});
+
+// Los planes viejos todavía piden la cancha y las siluetas. Reventar no sirve: el decorado
+// desconocido se descarta y el personaje desconocido cae al primero del pack.
+test("un plan con la cancha y las siluetas retiradas degrada sin romper", () => {
+  const plan = validatePlan(
+    {
+      keywords: [],
+      scenes: [
+        {
+          from: 0,
+          to: 4,
+          sky: "sunset",
+          figure: { kind: "shadow", pose: "idle" },
+          sets: [{ t: "field" }, { t: "shadows" }, { t: "mountain" }],
+        },
+      ],
+    },
+    duration,
+  );
+  assert.deepEqual(
+    plan.scenes[0].sets.map((s) => s.t),
+    ["mountain"],
+  );
+  assert.equal(plan.scenes[0].figures[0].kind, "elder");
+});
+
+// Lo que sobrevive del pack tiene que seguir funcionando igual que antes del retiro.
+test("los personajes y decorados que sobreviven se siguen aceptando", () => {
+  const plan = validatePlan(
+    {
+      keywords: [],
+      scenes: [
+        {
+          from: 0,
+          to: 2,
+          sky: "sunset",
+          figures: [
+            { kind: "elder" },
+            { kind: "jesus" },
+            { kind: "noah" },
+            { kind: "man" },
+            { kind: "david" },
+            { kind: "pedro" },
+          ],
+          sets: [{ t: "ark" }, { t: "mountain" }, { t: "tomb" }, { t: "temple" }],
+        },
+        { from: 2, to: 4, sky: "divine", figure: { kind: "man" }, sets: [{ t: "rainbow" }] },
+      ],
+    },
+    duration,
+  );
+  assert.deepEqual(
+    plan.scenes[0].figures.map((f) => f.kind),
+    ["elder", "jesus", "noah", "man", "david", "pedro"],
+  );
+  assert.deepEqual(
+    plan.scenes[0].sets.map((s) => s.t),
+    ["ark", "mountain", "tomb", "temple"],
+  );
+  assert.deepEqual(
+    plan.scenes[1].sets.map((s) => s.t),
+    ["rainbow"],
+  );
+});
+
 test("un plan con cards en la raíz los descarta sin romper", () => {
   const plan = validatePlan(
     {

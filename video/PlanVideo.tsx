@@ -16,7 +16,6 @@ import {
   Building,
   CountPill,
   Elder,
-  Field,
   NameTitle,
   ShipSide,
   Sky,
@@ -37,7 +36,6 @@ import {
   Quill,
   Rainbow,
   Scroll,
-  Shadows,
   Tally,
   Temple,
   Tent,
@@ -246,8 +244,6 @@ const ReligionSet: React.FC<{ piece: SetPiece }> = ({ piece }) => {
           floors={piece.floors}
         />
       );
-    case "field":
-      return <Field x={piece.x ?? 540} y={piece.y ?? 1450} L={piece.L ?? 600} />;
     case "waves":
       return <Waves y={piece.y ?? 1450} h={piece.h ?? 470} color={piece.color} />;
     case "mountain":
@@ -285,8 +281,6 @@ const ReligionSet: React.FC<{ piece: SetPiece }> = ({ piece }) => {
           delay={Math.round((piece.at ?? 0) * 30)}
         />
       );
-    case "shadows":
-      return <Shadows k={piece.k} />;
     default:
       return null;
   }
@@ -303,8 +297,6 @@ const KIND_SCALE: Record<string, number> = {
   man: 0.62,
   david: 0.62,
   pedro: 0.62,
-  shadow: 0.62,
-  crowd: 0.55,
 };
 
 const ReligionFigure: React.FC<{ fig: Figure }> = ({ fig }) => {
@@ -313,7 +305,7 @@ const ReligionFigure: React.FC<{ fig: Figure }> = ({ fig }) => {
   const s = (fig.scale ?? 1) * (KIND_SCALE[fig.kind ?? "elder"] ?? 1);
   if (fig.kind === "elder")
     return <Elder x={x} y={y} s={s} look={fig.look ?? 0} glow={fig.glow ?? 0} flip={fig.flip} />;
-  const kind = fig.kind === "crowd" ? "crowd1" : (fig.kind ?? "man");
+  const kind = fig.kind ?? "man";
   return (
     <Person
       x={x}

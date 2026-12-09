@@ -40,6 +40,7 @@ que se recuerde. Nada inventado: si un dato es discutible, dilo en el propio tex
 
 export function buildPlanPrompt(script, duration, packName = DEFAULT_PACK) {
   const pack = getPack(packName);
+  const themeRule = pack.themeHint ? `- ${pack.themeHint}\n` : "";
   const sfxList = readdirSync(SFX_DIR)
     .filter((f) => f.endsWith(".wav"))
     .map((f) => f.replace(/\.wav$/, ""))
@@ -58,7 +59,7 @@ ${script}
 """
 
 Divide el audio en 10 a 18 escenas que sigan lo que se dice. Reglas:
-- Cada escena dura entre 3 y 7 segundos. La primera empieza en 0 y la última termina en ${duration.toFixed(1)}.
+${themeRule}- Cada escena dura entre 3 y 7 segundos. La primera empieza en 0 y la última termina en ${duration.toFixed(1)}.
 - "sky": ${pack.skiesHint}.
 - "at" es el segundo relativo al inicio de la escena en que aparece un elemento.
 

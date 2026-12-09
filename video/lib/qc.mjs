@@ -14,7 +14,7 @@ const CAPTION_BAND = { top: 150, bottom: 520 };
 /** Margen mínimo al borde del cuadro. */
 const SAFE_EDGE = 20;
 /** Ancho nativo aproximado de cada personaje, para calcular si se sale del cuadro. */
-const FIGURE_HALF_WIDTH = { elder: 150, jesus: 120, crowd: 110 };
+const FIGURE_HALF_WIDTH = { elder: 150, jesus: 120 };
 const DEFAULT_HALF_WIDTH = 110;
 
 const problem = (level, code, message, extra = {}) => ({ level, code, message, ...extra });

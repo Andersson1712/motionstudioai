@@ -9,8 +9,7 @@ export type PlanSky = "sunset" | "storm" | "night" | "divine" | "day" | "dusk" |
 export type PlanTransition = "cut" | "fade" | "zoom";
 
 /** Personajes del kit. */
-export type FigureKind =
-  "elder" | "jesus" | "noah" | "man" | "david" | "pedro" | "shadow" | "crowd";
+export type FigureKind = "elder" | "jesus" | "noah" | "man" | "david" | "pedro";
 
 /** Poses disponibles para los personajes de cuerpo entero. */
 export type FigurePose = "idle" | "raise" | "point" | "cross" | "pray" | "chest" | "cup" | "plant";
@@ -34,7 +33,6 @@ export type SetPiece =
   | { t: "ship"; x?: number; y?: number; s?: number }
   | { t: "animal"; kind?: "big" | "small" | "giraffe"; x: number; y: number; s?: number }
   | { t: "building"; x: number; y: number; w?: number; h?: number; floors?: number }
-  | { t: "field"; x: number; y: number; L: number }
   | { t: "waves"; y: number; h: number; color?: string }
   | { t: "mountain"; x: number; y: number; s?: number }
   | { t: "rainbow"; x: number; y: number; r?: number; k?: number }
@@ -49,8 +47,7 @@ export type SetPiece =
   | { t: "brick"; spot?: number; warm?: number }
   | { t: "curtain" }
   | { t: "tally"; x: number; y: number; n?: number; s?: number }
-  | { t: "question"; x: number; y: number; size?: number; at?: number }
-  | { t: "shadows"; k?: number };
+  | { t: "question"; x: number; y: number; size?: number; at?: number };
 
 export type PlanItem =
   | { t: "name"; at?: number; text: string; sub?: string; size?: number }
