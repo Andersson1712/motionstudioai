@@ -34,3 +34,12 @@ dist-ssr
 # Artefactos del CLI de video
 video/out/
 public/videos/
+
+# Secretos: nunca versionar. Si .env esta trackeado, hay que sacarlo del indice
+# con `git rm --cached .env`; agregarlo aca solo no lo destrackea.
+.env
+.env.*
+!.env.example
+voz.txt
+*.key
+*.pem
