@@ -5,6 +5,11 @@ tiempos salen del audio real y el render lo hace Remotion. No hay imagen ni vide
 
 Flujo: **guion → voz → tiempos por palabra → plan de escenas → stills → MP4**.
 
+El guion puede ser tuyo: con `--from-file` el CLI importa tu texto y **no lo reescribe** (no lo pasa
+por la IA, no lo resume ni lo parafrasea). La voz, los tiempos y las escenas salen de ese texto tal
+cual, y esa es hoy la vía normal para el contenido bíblico. Sin `--from-file` el guion se genera a
+partir de `--topic`, como siempre.
+
 ## Requisitos
 
 - `node` ≥ 18 y dependencias instaladas (`npm install`).
@@ -30,7 +35,13 @@ Variables opcionales:
 ## Uso
 
 ```bash
-# flujo completo
+# flujo completo con un guion propio (el texto manda: no se reescribe)
+node video/cli.mjs run --from-file guiones/salmo-23.txt [--slug salmo-23]
+
+# solo importar el guion a video/out/<slug>/script.txt, sin llamar a la IA
+node video/cli.mjs script --from-file guiones/salmo-23.txt [--slug salmo-23]
+
+# flujo completo inventando el guion desde un tema
 node video/cli.mjs run --topic "Jonás y los tres días dentro del pez"
 
 # paso por paso, para corregir sin rehacer todo
@@ -42,6 +53,29 @@ node video/cli.mjs check  --slug jonas-y-los-tres-dias-dentro-del-pez
 node video/cli.mjs render --slug jonas-y-los-tres-dias-dentro-del-pez
 node video/cli.mjs music
 ```
+
+### Un guion propio
+
+`--from-file` copia tu texto a `video/out/<slug>/script.txt` y sigue el flujo normal: la voz lo lee
+completo y las escenas se planean sobre él. La IA solo elige piezas visuales para el plan; el guion no
+vuelve a pasar por el modelo.
+
+- **Slug**: con `--slug` manda esa carpeta; sin `--slug` sale del nombre del archivo, sin extensión y
+  slugificado (`Jonás y el pez.txt` → `jonas-y-el-pez`). Un archivo con `--slug` explícito no crea la
+  carpeta derivada. El slug se normaliza igual en los dos casos, así que nunca puede apuntar fuera de
+  `video/out/`.
+- **Qué se toca del texto**: solo el espaciado. Se quita el BOM, CRLF/CR pasan a LF, se recortan los
+  espacios al final de cada línea, tres o más saltos se colapsan a una línea en blanco y se recorta el
+  inicio y el final. Ni una palabra se agrega, se quita ni se cambia; el `script.txt` termina con un
+  único salto de línea, igual que el guion generado.
+- **Qué se rechaza**: un archivo vacío o solo con espacios, y uno con menos de **25 palabras**. Son
+  ~10 s de voz a 150 palabras por minuto: por debajo de eso no hay audio que partir en escenas y la
+  compuerta de revisión solo puede fallar. El guion de referencia tenía 171 palabras. El mensaje dice
+  cuántas palabras tiene el archivo y cuál es el mínimo.
+- **Nada a medias**: la validación corre antes de escribir, así que un archivo rechazado no deja un
+  `script.txt` parcial ni pisa el de una corrida anterior.
+
+Tests del import: `cd video && node --test lib/script-import.test.mjs`.
 
 `check` es la compuerta de revisión: corre reglas deterministas sobre el plan y los stills y corta el
 render si algo está mal. `render` la ejecuta solo, salvo que pases `--force`.
@@ -99,7 +133,7 @@ Test de la pista: `cd video && node --test lib/music.test.mjs`.
 
 ```text
 video/out/<slug>/
-  script.txt      guion hablado
+  script.txt      guion hablado (generado por IA o importado con --from-file, tal cual)
   captions.json   palabras con tiempos exactos (alineación de ElevenLabs)
   plan.json       escenas validadas que consume la composición
   stills/         fotogramas de control + sheet.jpg (hoja de contacto)
