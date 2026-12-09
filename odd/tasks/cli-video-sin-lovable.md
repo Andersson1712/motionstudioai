@@ -197,3 +197,15 @@ referencia, no código nuevo. El código original de la rama es `PlanVideo.tsx`,
   el archivo**: hace falta `git rm --cached`, que cambia la forma del repo para las otras máquinas y
   para la sincronización con Lovable, así que no lo decide el agente. Si ese archivo ya tuvo alguna
   credencial real, esas credenciales hay que rotarlas, no solo sacar el archivo.
+- **L24** (short entregado, T15 sigue pendiente) — `video/out/no-tengas-miedo-por-tus-hijos/video.mp4`:
+  34,944 s, 1080×1920, 30 fps, h264 + aac, 7,2 MB, con voz real (mean −20,1 dB, max −3,9 dB) y 83
+  palabras alineadas. La cadena completa corrió en 3 m 35 s: `voice` (34,9 s) → `plan --force`
+  (**10 escenas**, antes 6) → `check` sin problemas → `stills` → `render`.
+  El guard de T16 queda validado en el caso real: `plan.duration` 34,923 s y las captions embebidas son
+  **idénticas** al `captions.json`, contra el estado anterior de 19,614 s de plan contra 31,538 s de
+  captions.
+  **Cuidado con la hoja de contacto**: los 4 fallos de red al bajar la tipografía Cinzel ocurrieron solo
+  en la fase `stills`; el `render` no tuvo ninguno. La hoja de ese run no sirve como prueba tipográfica y
+  hay que verificar extrayendo frames del MP4. La revisión del MP4 se hizo así, con `ffmpeg` + `tile`.
+  **Caveat visual abierto**: las figuras encapuchadas oscuras salen casi sin rasgos (silueta negra con una
+  ranura de ojo) y leen como placeholders en las escenas de multitud. El resto del estilo se sostiene.
