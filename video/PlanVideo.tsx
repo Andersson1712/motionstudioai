@@ -125,8 +125,13 @@ const Wrap: React.FC<{ tr?: PlanTransition; children: React.ReactNode }> = ({ tr
   );
 };
 
-/** Un ítem del kit, posicionado como en la referencia. */
-const Item: React.FC<{ item: PlanItem; pack: PackName }> = ({ item, pack }) => {
+/** Un ítem del kit, posicionado como en la referencia. `zoom` es el zoom máximo de la escena: el
+ * título lo necesita para no salirse del cuadro (T27). */
+const Item: React.FC<{ item: PlanItem; pack: PackName; zoom?: number }> = ({
+  item,
+  pack,
+  zoom = 1,
+}) => {
   const delay = Math.round((item.at ?? 0) * 30);
   // El pack explicativo tiene sus propios gráficos: interfaz oscura, naranja de acento.
   if (pack === "explainer") return <ExplainerItem item={item} />;
@@ -136,7 +141,14 @@ const Item: React.FC<{ item: PlanItem; pack: PackName }> = ({ item, pack }) => {
       return cartoon ? (
         <CartoonTitle text={item.text} y={620} delay={delay} size={item.size ?? 96} />
       ) : (
-        <NameTitle text={item.text} sub={item.sub} delay={delay} size={item.size ?? 88} y={640} />
+        <NameTitle
+          text={item.text}
+          sub={item.sub}
+          delay={delay}
+          size={item.size ?? 88}
+          y={640}
+          zoom={zoom}
+        />
       );
     case "counter":
       return cartoon ? (
@@ -431,7 +443,7 @@ const Scene: React.FC<{
             ),
           )}
           {items.map((it, i) => (
-            <Item key={i} item={it} pack={pack} />
+            <Item key={i} item={it} pack={pack} zoom={Math.max(from[2] ?? 1, to[2] ?? 1)} />
           ))}
         </Screen>
       </Cam>

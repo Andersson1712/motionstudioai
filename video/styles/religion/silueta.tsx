@@ -4,6 +4,7 @@ import React from "react";
 import { interpolate, random, useCurrentFrame } from "remotion";
 import { loadFont } from "@remotion/google-fonts/Cinzel";
 import { clamp, easeOut, FONT, H, usePop, useUid, W } from "./kit";
+import { titleFit } from "../../lib/title-fit.mjs";
 
 export const { fontFamily: SERIF } = loadFont("normal", {
   weights: ["700"],
@@ -833,7 +834,9 @@ export const CountPill: React.FC<{
   );
 };
 
-// Nombre en serif dorado que se escribe letra a letra
+// Nombre en serif dorado que se escribe letra a letra.
+// Vive dentro de la cámara, así que el ancho útil depende del zoom: la cuenta vive en
+// lib/title-fit.mjs (T27), porque a 88 px con zoom 1,24 el título se salía del cuadro.
 export const NameTitle: React.FC<{
   x?: number;
   y?: number;
@@ -841,9 +844,11 @@ export const NameTitle: React.FC<{
   sub?: string;
   delay?: number;
   size?: number;
-}> = ({ x = 540, y = 580, text, sub, delay = 0, size = 92 }) => {
+  zoom?: number;
+}> = ({ x = 540, y = 580, text, sub, delay = 0, size = 92, zoom = 1 }) => {
   const f = useCurrentFrame();
   const id = useUid("nm");
+  const fit = titleFit({ text, size, letterSpacing: 6, zoom });
   const n = Math.floor(interpolate(f, [delay, delay + text.length * 2.5], [0, text.length], clamp));
   return (
     <g>
@@ -860,8 +865,10 @@ export const NameTitle: React.FC<{
           textAnchor="middle"
           fontFamily={SERIF}
           fontWeight={700}
-          fontSize={size}
-          letterSpacing={6}
+          fontSize={fit.size}
+          letterSpacing={fit.letterSpacing}
+          textLength={fit.scaled ? fit.available : undefined}
+          lengthAdjust={fit.scaled ? "spacingAndGlyphs" : undefined}
           fill="#f4c66a"
           filter={blur ? `url(#${id})` : undefined}
           opacity={blur ? 0.55 : 1}
