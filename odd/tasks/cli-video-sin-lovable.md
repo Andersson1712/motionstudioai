@@ -61,8 +61,8 @@ Feature branch: `feat/cli-video-sin-lovable` · Entrega en work-unit commits · 
 | T20 | Contenido real dentro de los mockups, no barras de relleno                        | S8, S10     | inline | —      |
 | T21 | Sujeto con significado según el guion (hoy es una esfera genérica)                | S8, S10     | inline | —      |
 | T22 | El texto del plan no puede pisar los mockups                                      | S8          | inline | —      |
-| T23 | Pista celestial propia, por defecto en los videos bíblicos                        | S12         | inline | —      |
-| T24 | Aceptar un guion provisto por el usuario en vez de inventarlo                     | S13         | inline | —      |
+| T23 | Pista celestial propia, por defecto en los videos bíblicos                        | S12         | inline | 40bbb55 |
+| T24 | Aceptar un guion provisto por el usuario en vez de inventarlo                     | S13         | inline | 27613f4 |
 | T17 | Quitar las tarjetas de capítulo: nada interrumpe el flujo                         | S9          | inline | ea35732 |
 | T18 | Personajes y escenas propios del guion, sin siluetas genéricas                    | S1, S10     | inline | —      |
 | T19 | Tema bíblico: armonía y esperanza, sin elementos ajenos al guion                   | S2, S11     | inline | caf9467 |
@@ -286,3 +286,17 @@ referencia, no código nuevo. El código original de la rama es `PlanVideo.tsx`,
      caen encima de las filas. (T22)
   Además el guion bíblico sobre un mockup de producto produce un sinsentido semántico: el pack necesita
   que el sujeto se elija según el tema, no un catálogo fijo.
+- **L29** (T23 y T24 hechos: la pista propia y el guion del usuario) — `40bbb55` crea la pista
+  celestial: `video/lib/music.mjs`, síntesis aditiva determinista (dos corridas, mismo sha256),
+  30,48 s a 44,1 kHz mono, 63 BPM, `Bm(add9) → G(add9) → D(add9) → Asus4` ×2 con la cola de reverb
+  envuelta al inicio para que el loop cierre sin escalón. Pico −3,1 dBFS, RMS −15,8 dBFS, energía sobre
+  4 kHz a −41,8 dB y bajo 80 Hz a −28,3 dB: vive detrás de la voz. El default pasó de literal en
+  `stepPlan` a declaración del pack, así `religion` la usa y `cartoon`/`explainer` conservan `m_night`.
+  Nuevo subcomando `music` para regenerarla.
+  `27613f4` cierra T24: `script --from-file` y `run --from-file` importan el guion del usuario sin
+  reescribirlo (solo espaciado), validan antes de crear nada, y el flujo `--topic` queda igual.
+  Verificado: el mínimo de 25 palabras rechaza sin dejar carpeta ni `script.txt` a medias.
+  **Límite honesto**: la pista no se puede evaluar por medición. Está verificado el espectro, el
+  determinismo, los niveles y que el archivo se resuelve y suena en el mix, pero el carácter estético
+  —si suena celestial o no— lo decide el oído del usuario. Es síntesis aditiva: leído de cerca suena a
+  pad cálido con campanas sintéticas, no a cuerdas y piano reales.
