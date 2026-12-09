@@ -39,6 +39,12 @@ Feature branch: `feat/cli-video-sin-lovable` · Entrega en work-unit commits · 
 - **S13** — El foco es contenido bíblico y el guion lo aporta el usuario; el video se genera a partir de ese
   guion. Pedido textual: «ahorita nos vamos a centrar en contenido biblico para este tipo donde les pasare
   el guion y en base a eso se genere el video». Deja en pausa el pack `explainer` (T20-T22), no lo cancela.
+- **S14** — La pista tiene timbre de piano y notas cortas, no acordes sostenidos. Pedido textual: «no me
+  gusta la pista tiene notas muy largas quiero algo mas como entre pianos». Reemplaza el carácter de S12
+  sin cambiar su intención: sigue siendo celestial, nostálgica y con esperanza.
+- **S15** — Los subtítulos van al centro del cuadro, un poco por debajo del centro. Pedido textual: «y
+  los subtitulos deben ir al centro un poquito mas pordebajo del centro». La compuerta de revisión tiene
+  que mover su banda de subtítulos junto con ellos, o deja de detectar colisiones en la zona nueva.
 
 ## Tasks
 
@@ -63,6 +69,9 @@ Feature branch: `feat/cli-video-sin-lovable` · Entrega en work-unit commits · 
 | T22 | El texto del plan no puede pisar los mockups                                      | S8          | inline | —      |
 | T23 | Pista celestial propia, por defecto en los videos bíblicos                        | S12         | inline | 40bbb55 |
 | T24 | Aceptar un guion provisto por el usuario en vez de inventarlo                     | S13         | inline | 27613f4 |
+| T25 | Pista con timbre de piano y notas cortas                                          | S14         | inline | 2732bf0 |
+| T26 | Subtítulos al centro, un poco debajo del centro, con la banda de la compuerta      | S15         | inline | 75d8a47 |
+| T27 | El título de apertura no se recorta con el zoom de cámara                          | S1, S2      | inline | —      |
 | T17 | Quitar las tarjetas de capítulo: nada interrumpe el flujo                         | S9          | inline | ea35732 |
 | T18 | Personajes y escenas propios del guion, sin siluetas genéricas                    | S1, S10     | inline | —      |
 | T19 | Tema bíblico: armonía y esperanza, sin elementos ajenos al guion                   | S2, S11     | inline | caf9467 |
@@ -300,3 +309,47 @@ referencia, no código nuevo. El código original de la rama es `PlanVideo.tsx`,
   determinismo, los niveles y que el archivo se resuelve y suena en el mix, pero el carácter estético
   —si suena celestial o no— lo decide el oído del usuario. Es síntesis aditiva: leído de cerca suena a
   pad cálido con campanas sintéticas, no a cuerdas y piano reales.
+- **L30** (correcciones del usuario sobre la pista y los subtítulos) — verbatim: «no me gusta la pista
+  tiene notas muy largas quiero algo mas como entre pianos y los subtitulos deben ir al centro un poquito
+  mas pordebajo del centro». Abre T25 (timbre de piano, notas cortas, conservando la intención de S12) y
+  T26 (subtítulos al centro, un poco debajo). T26 arrastra un efecto que no es cosmético: la banda de
+  subtítulos de `qc.mjs` hoy es `{ top: 150, bottom: 520 }`, así que si los subtítulos bajan sin mover la
+  banda, la compuerta **deja de detectar colisiones** justo en la zona donde ahora viven. También hay que
+  revisar los topes de coordenadas de los decorados (`y 850–1500` en el prompt), que quedan encima de la
+  banda nueva.
+- **L31** (T25 y T26 hechos, y un defecto que apareció al verificar) — `2732bf0` cambia el carácter de
+  la pista: fuera el pad de acordes sostenidos, el material armónico pasa a arpegios y acordes arpeados
+  con envolvente de piano (ataque de 8 ms, decaimiento exponencial por frecuencia, parciales inarmónicos)
+  y tope de duración por nota, así que ninguna nota se sostiene más de un compás. Cada nota lleva su
+  velocidad. Medido sobre el wav versionado: 30,48 s, pico −3,1 dBFS, RMS −19,4 dBFS (baja porque ahora
+  hay aire entre notas), sin recorte, sin agudos ásperos; el sha256 del archivo coincide con el del
+  generador, así que lo que se escucha es lo que produce el código. `music.test.mjs` de 13 a 18 tests.
+  **Límite honesto otra vez**: el timbre se verifica por medición (ataque, decaimiento monótono, tope de
+  duración, ningún pad), pero si suena a piano lo decide el oído del usuario.
+- **L31.1** (T26) — `75d8a47` mueve los subtítulos al centro: bloque en `y=1040` (el centro es 960),
+  tres líneas de 48 px que terminan en 1229. La geometría vive en `video/lib/caption-layout.mjs` y la
+  compuerta importa la misma banda desde ahí: era el riesgo anotado en L30 y quedó cerrado en el código,
+  no en la cabeza de quien lo escribió. El prompt del plan también lee la banda para no plantar decorados
+  encima. Tests: 102 en verde.
+- **L31.2** (defecto que encontró la verificación visual del MP4, no los tests) — al centrar los
+  subtítulos, los ítems de texto del plan que repiten la narración («Sigue orando», «Manos del Señor»,
+  «Salvaré a tus hijos») quedaron apilados debajo del subtítulo y se leían como un subtítulo duplicado.
+  Arriba no se notaba: el texto hablado estaba en el borde superior y el ítem en la zona baja, a media
+  pantalla. Regla nueva en `video/lib/caption-dedupe.mjs`: un ítem `text` cuyo contenido ya dice el
+  subtítulo de su escena no se dibuja; mira 1,2 s hacia atrás porque el bloque de tres palabras sigue en
+  pantalla cuando arranca la escena siguiente (en este video «sigue orando» se dice en 8,57-9,63 s y el
+  ítem aparece en 10 s). Es de contenido, no de píxeles: un ítem que dice otra cosa se conserva, y el
+  pack `explainer` no se toca. En el short quita 3 de 8 ítems y conserva el título, «Dios los cuida»,
+  «Él escucha», «Nunca dejes de orar» y la cita. Verificado sobre el MP4 de 10,5 s. 9 tests nuevos.
+- **L31.3** (defecto abierto, T27) — la hoja de contacto y el fotograma de 1,2 s muestran el título de
+  apertura recortado: se lee «O TENGAS» y la segunda línea no entra. `NameTitle` dibuja una sola línea
+  SVG centrada en `x=540`, 88 px con `letterSpacing` 6, y **vive dentro de la transformación de cámara**:
+  con zoom 1,05→1,24 los ~970 px del texto pasan a 1018-1203 px sobre un cuadro de 1080. No lo introdujo
+  el cambio de subtítulos (`name` no es un ítem `text` y la cámara no se tocó), pero está en el video que
+  se entrega. Arreglo pendiente: o el título se calcula contra el ancho disponible con el zoom máximo, o
+  se dibuja fuera de la cámara, en espacio de pantalla.
+- **L31.4** (entrega) — `video/out/no-tengas-miedo-por-tus-hijos/video.mp4` re-renderizado (34,944 s,
+  1080×1920, 30 fps, h264 + aac) con la pista de piano y los subtítulos centrados; compuerta «sin
+  problemas» sobre los 12 stills antes del render. La rama va 24 commits y ~12 k líneas sobre
+  `origin/main`: la estrategia de entrega (tajadas o PR encadenado) se decide antes de abrir PR, no
+  después. No hay push.
