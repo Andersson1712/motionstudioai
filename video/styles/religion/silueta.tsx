@@ -732,7 +732,7 @@ export const Animal: React.FC<{
   );
 };
 
-// Edificio de 4 pisos y campo de fútbol (para comparar tamaños)
+// Edificio de 4 pisos (para comparar tamaños)
 export const Building: React.FC<{
   x: number;
   y: number;
@@ -758,35 +758,6 @@ export const Building: React.FC<{
     )}
   </g>
 );
-
-export const Field: React.FC<{ x: number; y: number; L: number; k?: number }> = ({
-  x,
-  y,
-  L,
-  k = 1,
-}) => {
-  const d = L * 0.13;
-  return (
-    <g transform={`translate(${x},${y})`} opacity={k}>
-      <path
-        d={`M0,0 L${L},0 L${L + d * 0.4},${d} L${-d * 0.4},${d}Z`}
-        fill="#2f6a3a"
-        stroke="#e8f2e8"
-        strokeWidth={3}
-      />
-      <line x1={L / 2} y1={0} x2={L / 2} y2={d} stroke="#e8f2e8" strokeWidth={3} />
-      <ellipse
-        cx={L / 2}
-        cy={d / 2}
-        rx={d * 0.45}
-        ry={d * 0.3}
-        fill="none"
-        stroke="#e8f2e8"
-        strokeWidth={3}
-      />
-    </g>
-  );
-};
 
 // Olas grandes (h = altura de ola en px, phase anima)
 export const Waves: React.FC<{

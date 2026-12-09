@@ -33,7 +33,6 @@ import {
   ramp,
   RED,
   Scroll,
-  Shadows,
   Sunset,
   Tally,
   TallyField,
@@ -783,7 +782,6 @@ const shots: Shot[] = [
           <Neon color={RED}>
             <Tally x={720} y={930} n={1} s={1.3} />
           </Neon>
-          <Shadows k={ramp(f, 0, 12)} />
         </Cam>
       );
     },

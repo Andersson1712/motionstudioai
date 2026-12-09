@@ -2,10 +2,11 @@
   "name": "motionstudio-video",
   "private": true,
   "type": "module",
-  "description": "CLI de creación de video por código: Remotion + kit SVG, sin dependencias de la app web.",
+  "description": "CLI de creaci\u00f3n de video por c\u00f3digo: Remotion + kit SVG, sin dependencias de la app web.",
   "scripts": {
     "cli": "node cli.mjs",
-    "smoke": "node smoke.mjs"
+    "smoke": "node smoke.mjs",
+    "test": "node --test lib/*.test.mjs"
   },
   "dependencies": {
     "@remotion/bundler": "4.0.534",

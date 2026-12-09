@@ -22,7 +22,9 @@ import {
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
-import { validatePlan, writePlan, writeScript } from "./lib/plan-build.mjs";
+import { planIsStale, validatePlan, writePlan, writeScript } from "./lib/plan-build.mjs";
+import { checkPlan, checkStills, formatProblems } from "./lib/qc.mjs";
+import { DEFAULT_PACK, PACK_NAMES } from "./packs.mjs";
 import { synthesize } from "./lib/voice.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
@@ -74,13 +76,13 @@ const read = (file, what) => {
 
 // ---------- pasos ----------
 
-async function stepScript(topic, hints) {
+async function stepScript(topic, hints, pack = DEFAULT_PACK) {
   if (!topic) throw new Error('Falta --topic (por ejemplo --topic "Matusalén y el diluvio").');
   const slug = slugify(topic);
   const p = paths(slug);
   makeDirs(p);
   console.log(`Guion para: ${topic}`);
-  const script = await writeScript(topic, hints);
+  const script = await writeScript(topic, hints, pack);
   writeFileSync(p.script, script + "\n");
   const words = script.split(/\s+/).filter(Boolean).length;
   console.log(`\n${script}\n\n${words} palabras (~${(words / 150).toFixed(1)} min de voz)`);
@@ -109,10 +111,18 @@ function readDuration(p) {
 }
 
 async function stepPlan(slug, opts = {}) {
+  const pack = opts.pack ?? DEFAULT_PACK;
   const p = paths(slug);
   const script = read(p.script, "script.txt").trim();
   if (existsSync(p.plan) && !opts.force) {
     const plan = JSON.parse(readFileSync(p.plan, "utf8"));
+    const captions = existsSync(p.captions) ? JSON.parse(readFileSync(p.captions, "utf8")) : [];
+    if (planIsStale(plan, captions)) {
+      throw new Error(
+        `El plan de ${slug} se armó con las captions de otro audio (la voz se regeneró), así que sus ` +
+          `frames no coinciden con el audio actual. Corré "plan --slug ${slug} --force" para rehacerlo.`,
+      );
+    }
     const out = { ...plan, duration: plan.duration ?? readDuration(p) };
     validatePlan({ scenes: out.scenes, keywords: out.keywords }, out.duration);
     console.log("Plan existente reutilizado (usa --force para rehacerlo).");
@@ -120,8 +130,10 @@ async function stepPlan(slug, opts = {}) {
   }
   const duration = readDuration(p);
   console.log(`Pidiendo plan de escenas a la IA (${duration.toFixed(1)} s de audio)…`);
-  const { scenes, keywords, cards } = await writePlan(script, duration);
+  console.log(`Pack visual: ${pack}`);
+  const { scenes, keywords } = await writePlan(script, duration, pack);
   const plan = {
+    pack,
     title: script
       .split(/(?<=[.!?])\s/)[0]
       .replace(/\s+/g, " ")
@@ -132,7 +144,6 @@ async function stepPlan(slug, opts = {}) {
     keywords,
     music: { src: "m_night", vol: 0.06 },
     scenes,
-    ...(cards?.length ? { cards } : {}),
   };
   writeFileSync(p.plan, JSON.stringify(plan, null, 2));
   console.log(`${scenes.length} escenas → ${path.relative(ROOT, p.plan)}`);
@@ -169,7 +180,7 @@ async function stepStills(slug, timesArg) {
         "-i",
         listFile,
         "-vf",
-        `scale=270:-1,tile=${cols}x${rows}`,
+        `scale=320:568,tile=${cols}x${rows}`,
         "-frames:v",
         "1",
         p.sheet,
@@ -183,8 +194,30 @@ async function stepStills(slug, timesArg) {
   console.log(`Stills: ${path.relative(ROOT, p.stills)}`);
 }
 
-async function stepRender(slug) {
+/** Compuerta: revisa el plan y los stills ya renderizados antes de gastar CPU. */
+function stepCheck(slug, { force = false } = {}) {
   const p = paths(slug);
+  const plan = JSON.parse(read(p.plan, "plan.json"));
+  const problems = checkPlan(plan);
+  if (existsSync(p.stills)) {
+    const frames = readdirSync(p.stills)
+      .filter((f) => f.endsWith(".jpg"))
+      .map((f) => path.join(p.stills, f));
+    if (frames.length) problems.push(...checkStills(frames));
+  }
+  console.log(formatProblems(problems));
+  const errors = problems.filter((x) => x.level === "error");
+  if (errors.length && !force) {
+    throw new Error(
+      `${errors.length} problema(s) bloqueante(s). Corregí el plan o usá --force para renderizar igual.`,
+    );
+  }
+  return problems;
+}
+
+async function stepRender(slug, opts = {}) {
+  const p = paths(slug);
+  stepCheck(slug, opts);
   const plan = JSON.parse(read(p.plan, "plan.json"));
   if (!existsSync(path.join(ROOT, "public", plan.audio)))
     throw new Error(`Falta el audio public/${plan.audio}.`);
@@ -195,10 +228,10 @@ async function stepRender(slug) {
   return p.video;
 }
 
-async function stepRun(topic, hints) {
-  const slug = await stepScript(topic, hints);
+async function stepRun(topic, hints, pack) {
+  const slug = await stepScript(topic, hints, pack);
   await stepVoice(slug);
-  await stepPlan(slug, { force: true });
+  await stepPlan(slug, { force: true, pack });
   await stepStills(slug);
   await stepRender(slug);
   console.log(
@@ -223,22 +256,25 @@ const slugOf = () => {
 try {
   switch (cmd) {
     case "script":
-      await stepScript(flag("topic"), flag("hints"));
+      await stepScript(flag("topic"), flag("hints"), flag("pack"));
       break;
     case "voice":
       await stepVoice(slugOf());
       break;
     case "plan":
-      await stepPlan(slugOf(), { force: args.includes("--force") });
+      await stepPlan(slugOf(), { force: args.includes("--force"), pack: flag("pack") });
       break;
     case "stills":
       await stepStills(slugOf(), flag("times"));
       break;
+    case "check":
+      stepCheck(slugOf(), { force: args.includes("--force") });
+      break;
     case "render":
-      await stepRender(slugOf());
+      await stepRender(slugOf(), { force: args.includes("--force") });
       break;
     case "run":
-      await stepRun(flag("topic"), flag("hints"));
+      await stepRun(flag("topic"), flag("hints"), flag("pack"));
       break;
     default:
       console.log(
@@ -250,7 +286,10 @@ try {
           "  voice   [--slug x]                         voz + tiempos por palabra",
           "  plan    [--slug x] [--force]               plan de escenas con IA",
           "  stills  [--slug x] [--times 1,3,6]         stills + hoja de contacto",
-          "  render  [--slug x]                         MP4 final",
+          "  check   [--slug x]                        compuerta de revisión (plan + stills)",
+          "  render  [--slug x] [--force]              MP4 final",
+          "",
+          `  --pack: ${PACK_NAMES.join(" | ")} (por defecto ${DEFAULT_PACK})`,
         ].join("\n"),
       );
   }

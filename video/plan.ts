@@ -4,15 +4,50 @@
  * de renderizar.
  */
 
-export type PlanSky = "sunset" | "storm" | "night" | "divine";
+/** Moods del cielo: cada pack declara los suyos. */
+export type PlanSky =
+  | "sunset"
+  | "storm"
+  | "night"
+  | "divine"
+  | "day"
+  | "dusk"
+  | "room"
+  | "ink"
+  | "amber"
+  | "ice"
+  | "violet";
 export type PlanTransition = "cut" | "fade" | "zoom";
 
-/** Personajes del kit. */
+/** Sujetos del kit: personajes del bíblico/cartoon y piezas de interfaz del explicativo. */
 export type FigureKind =
-  "elder" | "jesus" | "noah" | "man" | "david" | "pedro" | "shadow" | "crowd";
+  | "elder"
+  | "jesus"
+  | "noah"
+  | "man"
+  | "david"
+  | "pedro"
+  | "phone"
+  | "card"
+  | "pill"
+  | "ring";
 
-/** Poses disponibles para los personajes de cuerpo entero. */
-export type FigurePose = "idle" | "raise" | "point" | "cross" | "pray" | "chest" | "cup" | "plant";
+/** Poses disponibles para los personajes de cuerpo entero y para los sujetos de interfaz. */
+export type FigurePose =
+  | "idle"
+  | "raise"
+  | "point"
+  | "cross"
+  | "pray"
+  | "chest"
+  | "cup"
+  | "plant"
+  | "enter"
+  | "tilt"
+  | "focus"
+  | "pulse"
+  | "scan"
+  | "confirm";
 
 export type Figure = {
   kind?: FigureKind;
@@ -33,7 +68,6 @@ export type SetPiece =
   | { t: "ship"; x?: number; y?: number; s?: number }
   | { t: "animal"; kind?: "big" | "small" | "giraffe"; x: number; y: number; s?: number }
   | { t: "building"; x: number; y: number; w?: number; h?: number; floors?: number }
-  | { t: "field"; x: number; y: number; L: number }
   | { t: "waves"; y: number; h: number; color?: string }
   | { t: "mountain"; x: number; y: number; s?: number }
   | { t: "rainbow"; x: number; y: number; r?: number; k?: number }
@@ -49,7 +83,17 @@ export type SetPiece =
   | { t: "curtain" }
   | { t: "tally"; x: number; y: number; n?: number; s?: number }
   | { t: "question"; x: number; y: number; size?: number; at?: number }
-  | { t: "shadows"; k?: number };
+  // Props de interfaz del pack explicativo.
+  | { t: "rows"; x?: number; y?: number; s?: number; n?: number }
+  | { t: "dashboard"; x?: number; y?: number; s?: number }
+  | { t: "tiles"; x?: number; y?: number; s?: number; n?: number }
+  | { t: "ticket"; x?: number; y?: number; s?: number }
+  | { t: "stars"; x?: number; y?: number; s?: number; n?: number }
+  | { t: "toast"; x?: number; y?: number; s?: number }
+  | { t: "badge"; x?: number; y?: number; s?: number }
+  | { t: "cue"; x?: number; y?: number; s?: number; rot?: number }
+  | { t: "qr"; x?: number; y?: number; s?: number }
+  | { t: "bar"; x?: number; y?: number; s?: number; k?: number };
 
 export type PlanItem =
   | { t: "name"; at?: number; text: string; sub?: string; size?: number }
@@ -58,13 +102,16 @@ export type PlanItem =
   | { t: "cite"; at?: number; text: string }
   | { t: "bignum"; at?: number; value: string; color?: string; strike?: number }
   | { t: "quote"; at?: number; lines: [string, number][][]; color?: string }
-  | { t: "text"; at?: number; text: string; x?: number; y?: number; size?: number; color?: string };
+  | { t: "text"; at?: number; text: string; x?: number; y?: number; size?: number; color?: string }
+  | { t: "bubble"; at?: number; text: string; x?: number; y?: number; color?: string };
 
 export type PlanScene = {
   /** Segundos absolutos del video. */
   from: number;
   to: number;
   sky: PlanSky;
+  /** Kicker de sección (solo en el pack que lo declara): "ESCANEA", "CARTA"… */
+  kicker?: string;
   /** Ajustes del cielo (0..1 salvo donde se indique). */
   sun?: number;
   rain?: number;
@@ -84,17 +131,10 @@ export type PlanScene = {
   camera?: { from?: [number, number, number]; to?: [number, number, number] };
 };
 
-/** Tarjeta de capítulo o título a pantalla completa, como en los referentes. */
-export type PlanCard = {
-  from: number;
-  to: number;
-  kicker?: string;
-  title: string;
-  accent?: string;
-};
-
 export type Plan = {
   title: string;
+  /** Pack visual que interpreta escenas y personajes. */
+  pack?: "religion" | "cartoon" | "explainer";
   /** Duración total en segundos; la fija el audio de voz. */
   duration: number;
   /** Ruta dentro de public/, por ejemplo "videos/<slug>/voz.wav". */
@@ -103,7 +143,6 @@ export type Plan = {
   keywords: string[];
   music?: { src: string; vol?: number } | null;
   scenes: PlanScene[];
-  cards?: PlanCard[];
 };
 
 export type { Caption } from "@remotion/captions";

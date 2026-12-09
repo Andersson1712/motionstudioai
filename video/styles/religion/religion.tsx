@@ -1392,16 +1392,6 @@ export const Tower: React.FC<{ x: number; y: number; s?: number; build?: number 
   );
 };
 
-// Silueta oscura (gente que mira / señala)
-export const Shadows: React.FC<{ k?: number }> = ({ k = 1 }) => (
-  <g opacity={k}>
-    <Person x={120} y={1560} s={0.95} kind="shadow" />
-    <Person x={960} y={1560} s={0.95} kind="shadow" flip />
-    <Person x={-20} y={1640} s={1.05} kind="shadow" pose="point" />
-    <Person x={1100} y={1640} s={1.05} kind="shadow" pose="point" flip />
-  </g>
-);
-
 export const useT = (t0: number) => (sec: number) => Math.round((sec - t0) * 30);
 export const ramp = (f: number, a: number, b: number, from = 0, to = 1) =>
   interpolate(f, [a, b], [from, to], easeOut);

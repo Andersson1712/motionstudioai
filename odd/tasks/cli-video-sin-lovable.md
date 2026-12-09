@@ -21,6 +21,17 @@ Feature branch: `feat/cli-video-sin-lovable` · Entrega en work-unit commits · 
 - **S6** — Orden de entrega. Respuesta textual: «CLI primero, después el editor».
 - **S7** — El video final es 1080×1920 (9:16) a 30 fps, con audio de voz, subtítulos quemados y SFX
   sintetizados; la duración la determina el audio.
+- **S8** — El pack `explainer` reproduce el diseño de `work/reference-videos/menu4d.mp4`. Pedido textual:
+  «quiero el diseño como el del video menu 4d».
+- **S9** — Nada interrumpe el flujo narrativo con placas de capítulo. Pedido textual: «lo que no me gusta
+  del diseño es la intgerrupcion que segun va mostrando lo de los capitulos eso eliminalo interrumpe con
+  el flñujo». Se eliminan las tarjetas de capítulo.
+- **S10** — Los personajes y las escenas se crean según el guion; no se admiten figuras genéricas.
+  Pedido textual: «las siluetas negras se ven muy genericas se deben de ir creando los personajes y las
+  escenas adecuadas al guion».
+- **S11** — Todo el material tiene enfoque bíblico y transmite armonía y esperanza; ningún elemento ajeno
+  al guion. Pedido textual: «todo es con un enfoque biblico debe trasnmitir armonia esperanza nose por que
+  salia una cancha de futbol en el video».
 
 ## Tasks
 
@@ -36,6 +47,17 @@ Feature branch: `feat/cli-video-sin-lovable` · Entrega en work-unit commits · 
 | T8  | CLI que orquesta el flujo completo y documentación de uso                    | S2, S6     | inline | —      |
 | T9  | Retiro de Lovable: IA, build, telemetría y docs                              | S3, S4     | inline | —      |
 | T10 | Retiro de Lovable: autenticación y rutas protegidas sin login                | S4, S5     | inline | —      |
+| T11 | Ampliar el contrato del plan: personajes, decorados y tarjetas de capítulo    | S1, S2     | inline | 612b949 |
+| T12* | Packs de estilo (`packs.mjs`) y pack 2D `cartoon`                          | S1, S2     | inline | 999252f |
+| T14 | Compuerta de revisión antes de gastar CPU en el render (`check`)              | S2         | inline | a928b81 |
+| T15 | Pack `explainer` con el diseño de `menu4d` (UI oscura)                            | S1, S2, S8  | inline | —      |
+| T17 | Quitar las tarjetas de capítulo: nada interrumpe el flujo                         | S9          | inline | ea35732 |
+| T18 | Personajes y escenas propios del guion, sin siluetas genéricas                    | S1, S10     | inline | —      |
+| T19 | Tema bíblico: armonía y esperanza, sin elementos ajenos al guion                   | S2, S11     | inline | caf9467 |
+| T16 | `plan` se niega a reutilizar un plan de otro audio                            | S2, S7     | inline | 0998447 |
+
+\* El número de T12 no quedó registrado en este documento cuando se hizo el trabajo; se asigna el
+primero libre. T13 tampoco tiene registro, así que la numeración continúa desde T14.
 
 ## Log
 
@@ -77,12 +99,20 @@ Feature branch: `feat/cli-video-sin-lovable` · Entrega en work-unit commits · 
 
 ### Cortes de entrega
 
-- Commit `8e1689d`: corrección del worker de render (defecto de despliegue verificado con Docker).
-- Commit `4e5440a`: CLI + kit + composición + documentación. Supera las 400 líneas porque el kit es
-  una **portación** de ~2.200 líneas ya existentes en la referencia, no código nuevo; el código original
-  de esta unidad es `PlanVideo.tsx`, `plan.ts`, `cli.mjs` y los cuatro módulos de `video/lib/`.
-- Próximo corte: retiro de Lovable (T9 IA/build/telemetría y T10 auth), que conviene separar en dos
-  commits por área de riesgo.
+- `8e1689d`: corrección del worker de render (defecto de despliegue verificado con Docker).
+- `4e5440a`: CLI + kit + composición + documentación.
+- `98b78f7`, `5c8bf99`, `ac8f3ce`, `d2a8c27`: correcciones de la revisión visual (huecos, cámara,
+  subtítulos), retiro de Lovable en IA/telemetría/build y cierre de T9.
+- `612b949`, `290b99e`, `a928b81`, `999252f`: contrato ampliado (T11), orden acordado, compuerta de
+  revisión (T14) y packs de estilo con el pack 2D `cartoon` (T12\*).
+- `dfa46f6`: guard del plan contra audio regenerado (T16) y reconciliación de este documento.
+
+La rama suma **~7.280 líneas nuevas en `video/` sobre 11 commits** (7.915 en total contando `src/`,
+`public/`, `render-worker/` y documentación), muy por encima de las 400 por corte. El corte por líneas
+no es la unidad de revisión acá: `video/styles/` (6 archivos) es una **portación** de la plantilla de
+referencia, no código nuevo. El código original de la rama es `PlanVideo.tsx`, `plan.ts`, `packs.mjs`,
+`cli.mjs` y los módulos de `video/lib/`. Del lado de la app el balance es negativo: `src/` queda en
+−37 neto porque se retiró Lovable, y `public/` solo agrega los 22 SFX del kit.
 
 - **L8** (video entregado) — `video/out/jonas-y-los-tres-dias-dentro-del-pez/video.mp4`: 75.968 s,
   1080×1920, 30 fps, h264 + aac estéreo, 16.2 MB. Los 12 stills regenerados son byte-idénticos a los
@@ -112,3 +142,119 @@ Feature branch: `feat/cli-video-sin-lovable` · Entrega en work-unit commits · 
   piezas. Se amplió el contrato en T11.
 - **L15** (video entregado v2) — `video/out/jonas-y-los-tres-dias-dentro-del-pez/video.mp4`: 75.968 s,
   1080×1920, 30 fps, 14.3 MB, con 7 tipos de personaje, 10 decorados y 3 tarjetas de capítulo.
+- **L16** (orden acordado) — «ok trabaja en ese orden»: primero terminar el animado narrativo (pack
+  2D cartoon + compuerta de revisión), después el explicativo animado, y al final el de video real
+  con persona. La compuerta va primero porque sirve para los tres.
+- **L17** (packs de estilo) — `video/packs.mjs` declara cielos, personajes, poses, decorados y topes de
+  coordenadas por pack, y el prompt se arma desde ahí: la IA solo puede elegir lo que el pack ofrece.
+  Es la traducción de la "skill" de la referencia a este programa. Packs: `religion` y `cartoon`.
+- **L18** (defectos que descubrió la revisión visual del pack cartoon) — fondo que no cubría el paneo,
+  contador con estilo del otro pack, tarjetas de capítulo por debajo de los subtítulos y un `quote` sin
+  `lines` que rompía el render. Los cuatro corregidos; el último además con normalización por tipo y
+  tests propios en `video/lib/plan-build.test.mjs`.
+- **L19** (estado tras el reinicio del 2026-12-08, reconstruido desde el repositorio) — había dos hilos
+  abiertos y ninguno cerrado:
+  1. **Referencias nuevas** (13:39–13:49): `work/reference-videos/menu4d.mp4` y
+     `work/reference-videos/datoscuriosos.mp4` con sus hojas de contacto en `work/reference-videos/frames/`.
+     Es el hilo «explicativo animado» de L16, pero **no quedó ninguna decisión registrada**: no se sabe
+     qué estilo se iba a extraer ni si se iba a crear un pack nuevo.
+  2. **Short en curso «No tengas miedo por tus hijos»** (14:09–14:10): `video/out/no-tengas-miedo-por-tus-hijos/`
+     tiene `script.txt` (6 líneas, cierre en Isaías 49:25), `plan.json` (pack `religion`, 19.614 s)
+     y `captions.json` con alineación real. **Falta el audio**: el plan apunta a
+     `videos/no-tengas-miedo-por-tus-hijos/voz.mp3` y ese archivo no existe en `public/`, así que no hay
+     stills ni MP4, y el paso `voice` no se puede repetir porque `ELEVENLABS_API_KEY` ya no está en el
+     entorno (mismo bloqueo que L7).
+  Además `work/` quedó sin versionar (2 MP4 de referencia + 6 jpg de hojas de contacto).
+- **L20** (reconciliación del 2026-12-08 tras el reinicio) — la tabla de tareas había quedado
+  desfasada: los commits `612b949` (contrato ampliado = T11, ver L14), `999252f` (packs de estilo y
+  pack `cartoon`) y `a928b81` (compuerta de revisión = T14, ver `290b99e`) ya estaban hechos sin fila
+  propia. Se agregaron T11, T12\* y T14 como hechos y T15 como pendiente.
+  Análisis de las dos referencias nuevas a partir de sus hojas de contacto (evidencia para T15):
+  1. `menu4d.mp4` — explicativo **de producto en UI oscura**: fondo azul con bokeh, mockups de celular
+     con interfaz real, etiqueta de sección arriba a la izquierda (`01 ESCANEA`, `02 CARTA`,
+     `03 QUÉ PIDO?`), animaciones de UI (contadores, anillos, resaltados naranjas) y subtítulo centrado
+     abajo con una **palabra clave resaltada** (naranja sobre blanco). Sin personaje; todo es plano y
+     determinista, así que encaja con el kit SVG/React.
+  2. `datoscuriosos.mp4` — explicativo **3D low-poly en perspectiva**: escenarios de casa y paneles
+     solares, flechas animadas de flujo de energía, rótulos en mayúsculas sobre la escena y píldoras de
+     dato (`12p` verde, `26p` rojo) con cámara haciendo zoom y paneo. Es un salto de arquitectura
+     respecto del kit actual (necesita escenarios 3D, no SVG plano).
+  El hilo 2 (short «No tengas miedo por tus hijos») sigue bloqueado: no hay `ELEVENLABS_API_KEY`
+  exportada ni archivo de audio, así que el paso `voice` no se puede repetir.
+- **L21** (defecto del flujo detectado al revisar el desbloqueo del short) — `stepVoice` reescribe
+  `captions.json` y el audio, pero `stepPlan` sin `--force` **reutiliza el `plan.json` existente**, que
+  embebe las captions y los frames del audio anterior. Después de regenerar la voz el plan queda
+  desincronizado en silencio: la única red es la regla `duration-mismatch` de `check`, y solo caza
+  diferencias de duración, no un corrimiento de palabras. Procedimiento obligatorio tras `voice`:
+  `voice` → `plan --force` → `check` → `stills` → `render`.
+  Verificado además que `resolveProvider()` sí resuelve (`opencode-go` / `deepseek-v4.1-flash`) y que
+  `resolveVoice()` no: el `.env` del proyecto no tiene `ELEVENLABS_API_KEY`.
+- **L22** (T16 hecho) — `planIsStale()` en `video/lib/plan-build.mjs` compara las captions que embebe
+  el plan contra el `captions.json` actual, y `stepPlan` se niega a reutilizar el plan cuando no
+  coinciden, con el mensaje que indica `plan --force`. Documentado en `video/README.md`. Tests: 4 nuevos
+  en rojo antes del cambio y 22/22 en verde después (11/11 la suite de la app).
+  **Encontró un desync real en el short pendiente**: `plan.json` (14:09) se armó con una alineación de
+  19,614 s y el `captions.json` actual describe 31,538 s para las mismas 83 palabras — el mismo guion
+  leído a otra velocidad. Renderizar eso daba un video corrido respecto del audio, y la compuerta
+  `check` no lo veía porque la duración del plan y la del último subtítulo del propio plan coinciden.
+  Estado del short: guion, plan viejo y captions de otro audio; sin audio, sin render. Los stills y la
+  hoja de contacto generados a las 16:53 son de ese plan viejo, así que sirven como referencia visual
+  pero no como verificación del entregable final.
+- **L23** (el desbloqueo de la voz falló, y apareció un problema más grave) — el valor que quedó en
+  `voz.txt` es el **ID de la clave**, no la clave: 64 caracteres que empiezan con `47f`. ElevenLabs
+  responde `api_key_id_used_as_api_key` ("API keys start with 'sk_'"). El intento no escribió nada:
+  `captions.json` y `plan.json` quedaron intactos, así que el siguiente intento sigue protegido por el
+  guard de T16.
+  Hallazgo de seguridad: **`.env` está versionado** (`git ls-files` lo lista en la raíz). Cargar ahí una
+  credencial la commitea. El commit `c3ad947` agrega las reglas de ignore (entorno, extensiones de
+  credenciales y `voz.txt`, que quedaba desprotegido en la raíz), pero **agregar la regla no destrackea
+  el archivo**: hace falta `git rm --cached`, que cambia la forma del repo para las otras máquinas y
+  para la sincronización con Lovable, así que no lo decide el agente. Si ese archivo ya tuvo alguna
+  credencial real, esas credenciales hay que rotarlas, no solo sacar el archivo.
+- **L24** (short entregado, T15 sigue pendiente) — `video/out/no-tengas-miedo-por-tus-hijos/video.mp4`:
+  34,944 s, 1080×1920, 30 fps, h264 + aac, 7,2 MB, con voz real (mean −20,1 dB, max −3,9 dB) y 83
+  palabras alineadas. La cadena completa corrió en 3 m 35 s: `voice` (34,9 s) → `plan --force`
+  (**10 escenas**, antes 6) → `check` sin problemas → `stills` → `render`.
+  El guard de T16 queda validado en el caso real: `plan.duration` 34,923 s y las captions embebidas son
+  **idénticas** al `captions.json`, contra el estado anterior de 19,614 s de plan contra 31,538 s de
+  captions.
+  **Cuidado con la hoja de contacto**: los 4 fallos de red al bajar la tipografía Cinzel ocurrieron solo
+  en la fase `stills`; el `render` no tuvo ninguno. La hoja de ese run no sirve como prueba tipográfica y
+  hay que verificar extrayendo frames del MP4. La revisión del MP4 se hizo así, con `ffmpeg` + `tile`.
+  **Caveat visual abierto**: las figuras encapuchadas oscuras salen casi sin rasgos (silueta negra con una
+  ranura de ojo) y leen como placeholders en las escenas de multitud. El resto del estilo se sostiene.
+- **L25** (cambio de requisito, verbatim) — «ok quiero el diseño como el del video menu 4d ahora lo que no
+  me gusta del diseño es la intgerrupcion que segun va mostrando lo de los capitulos eso eliminalo
+  interrumpe con el flñujo al igual que las siluetas negras se ven muy genericas se deben de ir creando
+  los personajes y las escenas adecuadas al guion todo es con un enfoque biblico debe trasnmitir armonia
+  esperanza nose por que salia una cancha de futbol en el video».
+  Decisión tomada: el estilo de T15 es `menu4d`, y se abre T17 (sin tarjetas de capítulo), T18 (personajes
+  propios del guion) y T19 (tema bíblico, sin elementos ajenos). Afecta a S2, S8, S9, S10 y S11; reabre
+  T15 y obliga a revisar el pack `religion` que produjo el short ya entregado.
+- **L26** (T17 y T19 hechos) — `ea35732` quita las tarjetas de capítulo de punta a punta; en
+  `PlanVideo` se renderizaban **después** de `Captions`, y por eso tapaban los subtítulos.
+  `caf9467` saca el relleno del pack. Diagnóstico de la cancha: no la inventó el modelo, la ofrecía el
+  pack — un decorado llamado `field`, presentado en el prompt solo como «field (campo)», cuyo dibujo es
+  una cancha con línea media y círculo central. El modelo la eligió para «Dios puede cuidarlos
+  dondequiera que estén». Las siluetas negras eran el mismo caso: `shadow` y `crowd` como personajes y el
+  decorado `shadows`, que plantaba cuatro figuras oscuras en los bordes del cuadro. Los dos salieron del
+  pack, del tipo `SetPiece`, del despacho de `PlanVideo` y del kit.
+  El tema ahora es un campo del pack (`themeHint`) que el prompt inyecta como primera regla. Solo lo
+  define `religion`, así que el prompt de `cartoon` queda idéntico: verificado con una comparación
+  diferencial contra la base, no por inspección. Tests: 4 nuevos, 3 en rojo antes del cambio, 28/28 verde.
+  Queda pendiente de T18 el código muerto de `shadow` en `religion.tsx` (`Kind`, `LOOK` y tres ramas):
+  hoy es inalcanzable, pero es la misma estética que el pedido rechaza.
+- **L27** (defecto que encontró la compuerta: corte a negro entre escenas) — el render del short v2 se
+  bloqueó solo con `black-frame: luma 6.2` en el fotograma 480 (16,00 s, justo un borde de escena). El
+  fotograma era negro puro salvo el subtítulo: la escena estaba declarada pero no se dibujaba.
+  Causa: `Wrap` en `PlanVideo.tsx` aplicaba `fade` como opacidad 0→1 en 8 frames y `zoom` como 0→1 en 5,
+  y como las secuencias de escena no se solapan, el primer fotograma de cada transición queda en
+  opacidad 0 sobre fondo negro. Es un defecto de todos los videos, no del plan.
+  Arreglo: la matemática de transición salió a `video/lib/transition.mjs` (módulo puro, testeable con
+  `node:test`) con un piso de opacidad de 0,5 en vez de 0. Se descartó el cross-fade real (extender la
+  secuencia saliente) porque Remotion extrapola y la cámara seguiría moviéndose después del final de la
+  escena, además de acoplar cada escena a tener una predecesora.
+  Verificación: el still del fotograma 480 pasó de YAVG 6,22 a 52,18; la compuerta vuelve a dar «sin
+  problemas»; tests de 28 a 36, todos verdes.
+  Queda anotado que un plan con una escena de luma propia menor a ~16 seguiría rozando el piso de la
+  compuerta a media opacidad: no hay ninguna en este plan y no se tocó la regla.
