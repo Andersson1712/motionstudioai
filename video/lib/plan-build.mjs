@@ -79,9 +79,6 @@ ELEMENTOS GRÁFICOS ("items"), máximo 2 por escena:
   bubble (globo de diálogo con la frase textual, solo si alguien habla).
 - No uses "text" para repetir lo que ya dice el subtítulo.
 
-TARJETAS DE CAPÍTULO ("cards"): 2 a 4 en todo el video, de 1.5 a 2.5 s, fuera de las escenas.
-{"from":12.0,"to":14.0,"kicker":"capítulo 02","title":"El número tres"} Marcan un giro del relato.
-
 OTROS CAMPOS:
 - "sfx": solo de esta lista: ${sfxList}.
 - "tr": "cut", "fade" o "zoom".
@@ -89,7 +86,7 @@ OTROS CAMPOS:
 - Solo texto que aparezca literalmente en el guion; no inventes citas ni cifras.
 
 Formato exacto:
-{"keywords":["palabras","clave"],"cards":[{"from":0,"to":2,"kicker":"capítulo 01","title":"Tres días"}],"scenes":[{"from":0,"to":5.2,"sky":"${pack.skies[0]}","figure":{"kind":"${pack.figures[0]}","pose":"${pack.poses[0]}","x":430,"y":1440},"sets":[{"t":"${pack.sets[0]}"}],"items":[{"t":"name","at":0.4,"text":"TÍTULO"}],"sfx":["whoosh"],"tr":"fade","camera":{"from":[0.5,0.55,1.05],"to":[0.5,0.5,1.25]}}]}`,
+{"keywords":["palabras","clave"],"scenes":[{"from":0,"to":5.2,"sky":"${pack.skies[0]}","figure":{"kind":"${pack.figures[0]}","pose":"${pack.poses[0]}","x":430,"y":1440},"sets":[{"t":"${pack.sets[0]}"}],"items":[{"t":"name","at":0.4,"text":"TÍTULO"}],"sfx":["whoosh"],"tr":"fade","camera":{"from":[0.5,0.55,1.05],"to":[0.5,0.5,1.25]}}]}`,
     },
   ];
 }
@@ -102,7 +99,7 @@ export async function writeScript(topic, hints, packName = DEFAULT_PACK) {
 
 /**
  * Pide el plan y, si el modelo devuelve JSON inválido, le muestra el error y le pide el arreglo.
- * Un plan largo con decorados y tarjetas se rompe seguido; sin esto el pipeline se cae.
+ * Un plan largo con decorados se rompe seguido; sin esto el pipeline se cae.
  */
 export async function writePlan(script, duration, packName = DEFAULT_PACK) {
   const base = buildPlanPrompt(script, duration, packName);
@@ -234,18 +231,6 @@ function normalizeSet(p, pack, sceneIndex) {
   return out;
 }
 
-function normalizeCard(c, duration) {
-  const from = clampNum(c.from, 0, duration, 0);
-  const to = clampNum(c.to, 0, duration, Math.min(duration, from + 2));
-  if (to <= from || !c.title) return null;
-  return {
-    from,
-    to,
-    title: String(c.title).slice(0, 60),
-    ...(c.kicker ? { kicker: String(c.kicker).slice(0, 30) } : {}),
-  };
-}
-
 /**
  * El plan embebe las captions del audio que lo originó, y de ellas salen los frames de cada escena.
  * Si la voz se regeneró, esas captions ya no son las del audio actual: reutilizar el plan deja los
@@ -326,15 +311,10 @@ export function validatePlan(raw, duration, packName = DEFAULT_PACK) {
       throw new Error(`Escena ${i}: quedó sin duración al ajustar los tiempos.`);
   }
 
-  const cards = (Array.isArray(raw.cards) ? raw.cards : [])
-    .map((c) => normalizeCard(c, duration))
-    .filter(Boolean);
-
   return {
     keywords: (Array.isArray(raw.keywords) ? raw.keywords : []).filter(
       (k) => typeof k === "string" && k.trim(),
     ),
     scenes: clean,
-    ...(cards.length ? { cards } : {}),
   };
 }

@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { planIsStale, validatePlan } from "./plan-build.mjs";
+import { buildPlanPrompt, planIsStale, validatePlan } from "./plan-build.mjs";
 
 const duration = 4;
 const captions = [{ text: "hola", startMs: 0, endMs: 4000 }];
@@ -130,4 +130,24 @@ test("un plan con la misma cantidad pero otro tiempo de palabra es de otro audio
 test("un plan sin captions no se puede validar y no se declara viejo", () => {
   assert.equal(planIsStale({}, [{ text: "hola", startMs: 0, endMs: 4000 }]), false);
   assert.equal(planIsStale({ captions: [] }, [{ text: "hola", startMs: 0, endMs: 4000 }]), true);
+});
+
+// S9: nada interrumpe el flujo narrativo con placas de capítulo. El prompt no las pide y el plan
+// las descarta aunque el modelo igual las devuelva.
+test("el prompt del plan no menciona tarjetas de capítulo", () => {
+  const messages = buildPlanPrompt("Un guion cualquiera sobre el número tres.", 10, "cartoon");
+  const prompt = messages.map((m) => m.content).join("\n\n");
+  assert.doesNotMatch(prompt, /card/i);
+});
+
+test("un plan con cards en la raíz los descarta sin romper", () => {
+  const plan = validatePlan(
+    {
+      ...planWith([]),
+      cards: [{ from: 0, to: 2, kicker: "capítulo 01", title: "Tres días" }],
+    },
+    duration,
+    "cartoon",
+  );
+  assert.equal(Object.hasOwn(plan, "cards"), false, "se esperaba un plan sin cards");
 });

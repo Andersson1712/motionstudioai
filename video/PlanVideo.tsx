@@ -56,7 +56,7 @@ import {
   Prop,
 } from "./styles/cartoon/cartoon";
 import { Captions } from "./styles/religion/captions";
-import type { Figure, Plan, PlanCard, PlanItem, PlanScene, PlanTransition, SetPiece } from "./plan";
+import type { Figure, Plan, PlanItem, PlanScene, PlanTransition, SetPiece } from "./plan";
 
 /** Volumen por efecto, igual que en la referencia. */
 const VOL: Record<string, number> = {
@@ -391,66 +391,6 @@ const Scene: React.FC<{ scene: PlanScene; d: number; pack: PackName }> = ({ scen
   );
 };
 
-/** Tarjeta de capítulo a pantalla completa, con entrada y salida suaves. */
-const CardBody: React.FC<{ card: PlanCard; d: number }> = ({ card, d }) => {
-  const f = useCurrentFrame();
-  const k = Math.min(
-    interpolate(f, [0, 10], [0, 1], clamp),
-    interpolate(f, [d - 12, d], [1, 0], clamp),
-  );
-  const accent = card.accent ?? "#f0b85a";
-  return (
-    <AbsoluteFill
-      style={{ background: "#0b0910", alignItems: "center", justifyContent: "center", opacity: k }}
-    >
-      <div
-        style={{
-          position: "absolute",
-          inset: 0,
-          background: `radial-gradient(circle at 50% 45%, ${accent}22 0%, transparent 60%)`,
-        }}
-      />
-      {card.kicker ? (
-        <div
-          style={{
-            color: accent,
-            fontSize: 30,
-            letterSpacing: 10,
-            textTransform: "uppercase",
-            marginBottom: 28,
-            opacity: 0.9,
-          }}
-        >
-          {card.kicker}
-        </div>
-      ) : null}
-      <div
-        style={{
-          color: "#f6efe2",
-          fontSize: 96,
-          fontWeight: 700,
-          textAlign: "center",
-          padding: "0 90px",
-          lineHeight: 1.1,
-          textTransform: "uppercase",
-          letterSpacing: 4,
-        }}
-      >
-        {card.title}
-      </div>
-      <div
-        style={{
-          width: 220 * interpolate(f, [8, 26], [0, 1], clamp),
-          height: 6,
-          background: accent,
-          marginTop: 40,
-          borderRadius: 3,
-        }}
-      />
-    </AbsoluteFill>
-  );
-};
-
 export const PlanVideo: React.FC<{ plan: Plan }> = ({ plan }) => {
   const end = S(plan.duration);
   const music = plan.music;
@@ -491,16 +431,6 @@ export const PlanVideo: React.FC<{ plan: Plan }> = ({ plan }) => {
       <Vignette k={0.35} />
       <Grain k={0.06} />
       <Captions captions={plan.captions} keywords={plan.keywords} top={190} max={3} />
-      {/* Las tarjetas de capítulo tapan todo, subtítulos incluidos. */}
-      {(plan.cards ?? []).map((card, i) => {
-        const from = S(card.from);
-        const d = Math.max(1, S(card.to) - from);
-        return (
-          <Sequence key={`card${i}`} from={from} durationInFrames={d}>
-            <CardBody card={card} d={d} />
-          </Sequence>
-        );
-      })}
     </AbsoluteFill>
   );
 };

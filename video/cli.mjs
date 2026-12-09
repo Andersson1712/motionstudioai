@@ -131,7 +131,7 @@ async function stepPlan(slug, opts = {}) {
   const duration = readDuration(p);
   console.log(`Pidiendo plan de escenas a la IA (${duration.toFixed(1)} s de audio)…`);
   console.log(`Pack visual: ${pack}`);
-  const { scenes, keywords, cards } = await writePlan(script, duration, pack);
+  const { scenes, keywords } = await writePlan(script, duration, pack);
   const plan = {
     pack,
     title: script
@@ -144,7 +144,6 @@ async function stepPlan(slug, opts = {}) {
     keywords,
     music: { src: "m_night", vol: 0.06 },
     scenes,
-    ...(cards?.length ? { cards } : {}),
   };
   writeFileSync(p.plan, JSON.stringify(plan, null, 2));
   console.log(`${scenes.length} escenas → ${path.relative(ROOT, p.plan)}`);

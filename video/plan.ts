@@ -86,15 +86,6 @@ export type PlanScene = {
   camera?: { from?: [number, number, number]; to?: [number, number, number] };
 };
 
-/** Tarjeta de capítulo o título a pantalla completa, como en los referentes. */
-export type PlanCard = {
-  from: number;
-  to: number;
-  kicker?: string;
-  title: string;
-  accent?: string;
-};
-
 export type Plan = {
   title: string;
   /** Pack visual que interpreta escenas y personajes. */
@@ -107,7 +98,6 @@ export type Plan = {
   keywords: string[];
   music?: { src: string; vol?: number } | null;
   scenes: PlanScene[];
-  cards?: PlanCard[];
 };
 
 export type { Caption } from "@remotion/captions";
