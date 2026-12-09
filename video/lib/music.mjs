@@ -1,20 +1,29 @@
 /**
- * Pista musical propia del proyecto: celestial, nostálgica y con esperanza (S12).
+ * Pista musical propia del proyecto: piano de fieltro, corta y arpegiada, celestial, nostálgica y
+ * con esperanza (S12 y S14).
  *
  * Todo se sintetiza muestra por muestra en Node: no hay servicios de audio, ni claves, ni descargas.
  * El generador es determinista (sin azar salvo una semilla fija), así que dos corridas dan los
  * mismos bytes y el WAV puede regenerarse en cualquier momento.
  *
- * Idea musical:
+ * Idea musical (S14 reemplaza el carácter de S12 sin cambiar su intención):
  * - 63 BPM, 4/4, 8 compases (30,476 s exactos). A 44100 Hz el pulso son 42.000 muestras justas, así
  *   que el loop dura un número entero de muestras y la costura no cae a mitad de muestra.
- * - Re mayor: vi–IV–I–V(sus4) | vi–IV–I–I con vozturas add9 y sus4. El relativo menor abre con
+ * - Re mayor: vi–IV–I–V(sus4) | vi–IV–I–I con voces add9 y sus4. El relativo menor abre con
  *   nostalgia, el IV sube, el I es casa y el V queda suspendido (sin la tercera) para que la vuelta
- *   al vi no se sienta triste sino abierta.
- * - Pad cálido como lecho, campanas suaves por encima, octava alta con trémolo, aire filtrado y una
- *   reverb larga. Sin batería: el pedal es la voz.
- * - El loop cierra sin clic: las capas continuas son periódicas y tanto la cola de las notas como la
- *   de la reverb se envuelven al inicio (`foldTail`), así que el último sample continúa en el primero.
+ *   al vi no se sienta triste sino abierta. El color es de S12; lo que cambia es cómo se toca.
+ * - Instrumento: piano de fieltro sintetizado, no pad. Martillo de 8 ms, decadencia exponencial
+ *   (sin sostenido), parciales estirados por la rigidez de la cuerda, agudos que mueren antes que la
+ *   fundamental y dos cuerdas apenas desafinadas por nota para el batido lento. El fieltro es a
+ *   propósito: un piano brillante pelea con la voz en los 2–5 kHz; el fieltro deja la voz adelante.
+ * - Textura: el bajo entra solo, el acorde se arpega (roll de la mano izquierda) y una figura de
+ *   corcheas lleva el resto del compás. Ninguna tecla se mantiene más de un pulso (0,952 s) y
+ *   ninguna nota, con su cola de pedal, pasa de `NOTE_SECONDS` (1,5 s): medio compás son 1,905 s.
+ * - Costura: con notas cortas el cierre deja de ser solo continuo y pasa a ser musical. La última
+ *   nota del compás 8 (D(add9)) es F#, que es la quinta de Bm(add9): se toca al final del compás,
+ *   su cola cruza la costura y entra como quinta del acorde nuevo, así la vuelta se escucha como
+ *   pregunta y respuesta y no como un corte. La cola se envuelve al inicio (`foldTail`), así que
+ *   tampoco hay escalón de muestra.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -34,81 +43,138 @@ export const TRACK_FILE = "music/celestial";
 export const DEFAULT_MUSIC = { src: TRACK_FILE, vol: 0.06 };
 /** Techo al que se normaliza la pista: -3,1 dBFS; con `vol: 0.06` queda a -27 dBFS de pico. */
 export const PEAK_TARGET = 0.7;
-/** Semilla del colchón de aire: fija, para que la pista sea reproducible byte por byte. */
+/** Semilla de la variación de velocidad y del ruido del martillo: fija, reproducible byte a byte. */
 export const NOISE_SEED = 12;
 
 /** MIDI → Hz (La 4 = 69 = 440 Hz). */
 export const hz = (midi) => 440 * 2 ** ((midi - 69) / 12);
 
+const BEAT_SECONDS = 60 / BPM;
+const BAR_SECONDS = (SAMPLES_PER_BAR / SAMPLE_RATE);
+
 /**
- * Progresión documentada. `notes` son notas MIDI del pad (nada por debajo de G2 = 98 Hz, para no
- * ensuciar la voz), `bells` son las campanas de ese compás y `degree` el grado en Re mayor.
+ * Progresión documentada. `notes` son las notas MIDI del acorde (nada por debajo de G2 = 98 Hz, para
+ * no ensuciar la voz) y `degree` el grado en Re mayor. La armonía se toca, no se sostiene.
  */
 export const CHORDS = [
-  { name: "Bm(add9)", degree: "vi", notes: [47, 54, 62, 73], bells: [78, 83] },
-  { name: "G(add9)", degree: "IV", notes: [43, 50, 59, 69], bells: [74, 79] },
-  { name: "D(add9)", degree: "I", notes: [50, 57, 64, 66], bells: [74, 78] },
-  { name: "Asus4", degree: "V", notes: [45, 52, 57, 62], bells: [69, 76] },
-  { name: "Bm(add9)", degree: "vi", notes: [47, 54, 62, 73], bells: [83, 78] },
-  { name: "G(add9)", degree: "IV", notes: [43, 50, 59, 69], bells: [79, 74] },
-  { name: "D(add9)", degree: "I", notes: [50, 57, 64, 66], bells: [78, 74] },
-  { name: "D(add9)", degree: "I", notes: [50, 57, 64, 66], bells: [74, 78] },
-];
-
-/** Ritmo de las campanas, en pulsos dentro del compás. Alterna dos figuras para que respire. */
-export const BELL_PATTERNS = [
-  [0, 2.5],
-  [1, 3.5],
+  { name: "Bm(add9)", degree: "vi", notes: [47, 54, 62, 73] },
+  { name: "G(add9)", degree: "IV", notes: [43, 50, 59, 69] },
+  { name: "D(add9)", degree: "I", notes: [50, 57, 64, 66] },
+  { name: "Asus4", degree: "V", notes: [45, 52, 57, 62] },
+  { name: "Bm(add9)", degree: "vi", notes: [47, 54, 62, 73] },
+  { name: "G(add9)", degree: "IV", notes: [43, 50, 59, 69] },
+  { name: "D(add9)", degree: "I", notes: [50, 57, 64, 66] },
+  { name: "D(add9)", degree: "I", notes: [50, 57, 64, 66] },
 ];
 
 /**
- * Cruce entre acordes: mientras el pad nuevo entra (`PAD_ATTACK`), el anterior se apaga
- * (`PAD_CROSSFADE`), así el cambio de armonía no deja un hueco ni un escalón.
+ * Figura de corcheas que lleva la segunda mitad del compás (beats 1 a 3,5). `tone` indexa las notas
+ * del acorde y `oct` la octava que se le suma: el arpegio sube hasta la octava y vuelve al centro,
+ * así el contorno hace de melodía implícita en vez de barrer sin fin.
  */
-const PAD_CROSSFADE = 1.9; // s
-const PAD_ATTACK = 1.1; // s
-const PAD_LEVEL = 0.1;
-const BELL_LEVEL = 0.1;
-const SHIMMER_LEVEL = 0.04;
-const AIR_LEVEL = 0.008;
-/** La reverb se renderiza más allá del loop y esa cola se envuelve al inicio. */
-const REVERB_TAIL = 4.0; // s
-const DRY_TAIL = 3.0; // s
-/** Los sobres trabajan en muestras, igual que el render (no en segundos). */
-const PAD_ATTACK_SAMPLES = Math.round(PAD_ATTACK * SAMPLE_RATE);
-const PAD_RELEASE_SAMPLES = Math.round(PAD_CROSSFADE * SAMPLE_RATE);
+export const ARP_PATTERN = [
+  { beat: 1.0, tone: 2, oct: 0 },
+  { beat: 1.5, tone: 3, oct: 0 },
+  { beat: 2.0, tone: 1, oct: 12 },
+  { beat: 2.5, tone: 2, oct: 12 },
+  { beat: 3.0, tone: 3, oct: 12 },
+  { beat: 3.5, tone: 2, oct: 0 },
+];
 
 /**
- * Sobre del pad: coseno alzado en ataque y en caída, y sostenido en el medio. `pos`, `len`, `attack`
- * y `release` van en muestras.
+ * Cierre del último compás. La nota final es la tercera del acorde (en D(add9) es F#, quinta de
+ * Bm(add9)) en la octava alta y se toca tarde, a propósito, para que su cola cruce la costura del
+ * loop y entre como quinta del acorde con el que vuelve a empezar.
  */
-export function padEnvelope(
-  pos,
-  len,
-  { attack = PAD_ATTACK_SAMPLES, release = PAD_RELEASE_SAMPLES } = {},
-) {
-  if (!(pos >= 0) || pos >= len) return 0;
-  const a = Math.min(attack, len / 2);
-  const r = Math.min(release, len - a);
-  if (pos < a) return 0.5 - 0.5 * Math.cos((Math.PI * pos) / a);
-  const fromEnd = len - 1 - pos;
-  if (r > 0 && fromEnd < r) return 0.5 - 0.5 * Math.cos((Math.PI * fromEnd) / r);
-  return 1;
+export const SEAM_PATTERN = [
+  ...ARP_PATTERN.slice(0, 5),
+  { beat: 3.5, tone: 3, oct: 12 },
+];
+
+/** Ataque del martillo: 8 ms de coseno alzado. Rápido, pero sin el clic de un impulso de 1 ms. */
+export const ATTACK_SECONDS = 0.008;
+/** Tope de una nota, de la pulsación al silencio: 1,5 s. Medio compás son 1,905 s. */
+export const NOTE_SECONDS = 1.5;
+/** Ninguna tecla se mantiene más de un pulso (0,952 s): el pedal es lo único que solapa notas. */
+export const GATE_BEATS = 1;
+/** Parciales por nota y techo de frecuencia: nada de agudos ásperos sobre la voz. */
+export const MAX_PARTIALS = 8;
+export const MAX_PARTIAL_HZ = 5000;
+
+/** Apagado del pedal al final de la nota: 150 ms de coseno alzado hasta cero, sin escalón. */
+const RELEASE_SECONDS = 0.15;
+/** Caída extra del fieltro sobre los parciales altos: el fieltro come los agudos. */
+const FELT_TILT = 5;
+/** Separación entre las notas del acorde arpeado (roll de mano izquierda). */
+const ROLL_STEP_SECONDS = 0.062;
+/** Dos cuerdas por nota, apenas desafinadas: el batido lento es lo que suena a piano. */
+const TWIN_DETUNE = 1.00035;
+/** Ruido de martillo: 12 ms de golpe filtrado, muy bajo, solo para el ataque. */
+const HAMMER_SECONDS = 0.012;
+const HAMMER_LEVEL = 0.05;
+const NOTE_LEVEL = 0.34;
+/** Cola seca: la última nota termina de decaer dentro del buffer antes de envolverla. */
+const DRY_TAIL = NOTE_SECONDS + 0.5;
+const REVERB_TAIL = 3.5;
+const REVERB_MIX = 0.42;
+
+/**
+ * Constante de decaimiento de la fundamental, en segundos. Las cuerdas graves duran más que las
+ * agudas, como en un piano de verdad; el rango queda entre 0,28 s y 1,15 s.
+ */
+export function decayFor(freq) {
+  const tau = 0.62 * (261.63 / Math.max(60, freq)) ** 0.42;
+  return Math.min(1.15, Math.max(0.28, tau));
 }
 
-/** Largo de una campana: el sobre se apaga a cero acá, así que se corta sin clic. */
-export const BELL_LENGTH = 3.2; // s
+/**
+ * Largo total de una nota, de la pulsación al silencio: la tecla (`gate`) más la cola del pedal
+ * (tres constantes de decaimiento), con el techo de `NOTE_SECONDS`.
+ */
+export function noteLengthSeconds(midi, gate) {
+  const ring = Math.max(0.3, 3 * decayFor(hz(midi)));
+  return Math.min(NOTE_SECONDS, gate + ring);
+}
 
 /**
- * Sobre de la campana: entrada corta, caída exponencial larga y un cierre suave (coseno alzado) en
- * los últimos `fade` segundos, para que la nota termine en cero y no deje escalón.
+ * Parciales de una cuerda estirada: `k·f0·sqrt(1+B·k²)` (por eso el piano no es un acorde de senos),
+ * amplitud que cae con `k` y un tilt extra de fieltro, y decaimiento que se acelera con `k`, así los
+ * agudos se apagan antes que la fundamental y la nota se percibe como pulsada.
  */
-export function bellEnvelope(pos, { attack = 0.02, decay = 2.2, fade = 1.2 } = {}) {
-  if (!(pos >= 0) || pos >= BELL_LENGTH) return 0;
-  const base = pos < attack ? pos / attack : Math.exp(-(pos - attack) / decay);
-  const fromEnd = BELL_LENGTH - pos;
-  if (fromEnd < fade) return base * (0.5 - 0.5 * Math.cos((Math.PI * fromEnd) / fade));
-  return base;
+export function partialPlan(freq, { count = MAX_PARTIALS } = {}) {
+  // La rigidez pesa más en el registro grave: B = 0,0004 en Do4 y sube al bajar.
+  const stiffness = 0.0004 * (261.63 / Math.max(60, freq)) ** 0.6;
+  const tau0 = decayFor(freq);
+  const out = [];
+  for (let k = 1; k <= count; k++) {
+    const ratio = k * Math.sqrt(1 + stiffness * k * k);
+    const f = freq * ratio;
+    if (f > MAX_PARTIAL_HZ) break;
+    out.push({
+      k,
+      hz: f,
+      ratio,
+      amp: k ** -1.65 * Math.exp(-(k - 1) / FELT_TILT),
+      tau: tau0 / (1 + 0.5 * (k - 1)),
+    });
+  }
+  return out;
+}
+
+/**
+ * Sobre de una nota de piano (en muestras): ataque de coseno alzado, decadencia exponencial y un
+ * apagado de pedal al final que llega a cero. Nunca hay meseta: si el sobre sostiene, es un pad.
+ */
+export function noteEnvelope(pos, len, { attack = ATTACK_SECONDS, tau = 0.5 } = {}) {
+  if (!(pos >= 0) || pos >= len) return 0;
+  const a = Math.max(1, Math.min(Math.round(attack * SAMPLE_RATE), Math.floor(len / 4)));
+  const r = Math.max(1, Math.min(Math.round(RELEASE_SECONDS * SAMPLE_RATE), Math.floor(len / 2)));
+  let env;
+  if (pos < a) env = 0.5 - 0.5 * Math.cos((Math.PI * pos) / a);
+  else env = Math.exp(-((pos - a) / SAMPLE_RATE) / tau);
+  const fromEnd = len - 1 - pos;
+  if (fromEnd < r) env *= 0.5 - 0.5 * Math.cos((Math.PI * fromEnd) / r);
+  return env;
 }
 
 /** PRNG determinista (mulberry32): la única fuente de azar, con semilla fija. */
@@ -124,8 +190,104 @@ export function mulberry32(seed) {
 }
 
 /**
+ * Acento por posición: el pulso del compás pesa más que la parte débil. La variación fina la pone
+ * el jitter determinista de `noteSchedule`, para que ninguna nota quede idéntica a su vecina.
+ */
+function accentFor(beatInBar) {
+  if (beatInBar === 0) return 1;
+  if (Number.isInteger(beatInBar)) return 0.86;
+  return 0.72;
+}
+
+/**
+ * Las notas que suenan, en orden: `start` y `len` en muestras, `gate` en segundos. Es la partitura
+ * del instrumento y lo que mira la prueba del tope de duración, no el render.
+ */
+export function noteSchedule({ bars = BARS } = {}) {
+  const events = [];
+  const rnd = mulberry32(NOISE_SEED);
+  const add = (bar, beat, midi, gateBeats, voice, accent) => {
+    const gate = gateBeats * BEAT_SECONDS;
+    events.push({
+      bar,
+      beat,
+      midi,
+      voice,
+      gate,
+      start: bar * SAMPLES_PER_BAR + Math.round(beat * SAMPLES_PER_BEAT),
+      len: Math.round(noteLengthSeconds(midi, gate) * SAMPLE_RATE),
+      velocity: accent * (0.9 + 0.2 * rnd()),
+      seed: events.length,
+    });
+  };
+
+  for (let bar = 0; bar < bars; bar++) {
+    const chord = CHORDS[bar % CHORDS.length];
+    const tones = chord.notes;
+    // Bajo: una sola nota en la cabeza del compás.
+    add(bar, 0, tones[0], 1, "bass", 1);
+    // Acorde arpeado: la mano entra nota por nota, como se arpega un acorde con pedal.
+    const roll = tones.slice(1);
+    roll.forEach((midi, k) => {
+      const beat = (k * ROLL_STEP_SECONDS) / BEAT_SECONDS;
+      add(bar, beat, midi, 0.9, "roll", 0.92 - k * 0.06);
+    });
+    // Corcheas: el arpegio que lleva la armonía y dibuja el contorno.
+    const pattern = bar === bars - 1 ? SEAM_PATTERN : ARP_PATTERN;
+    for (const step of pattern) {
+      add(bar, step.beat, tones[step.tone] + step.oct, 0.5, "arp", accentFor(step.beat));
+    }
+  }
+  return events;
+}
+
+/** Suma una sinusoide con sobre usando la recurrencia de dos muestras (sin `Math.sin` por muestra). */
+function addPartial(buf, start, len, freq, amp, tau, phase) {
+  const w = (2 * Math.PI * freq) / SAMPLE_RATE;
+  const c2 = 2 * Math.cos(w);
+  let y1 = Math.sin(phase);
+  let y0 = Math.sin(phase - w);
+  for (let k = 0; k < len; k++) {
+    const idx = start + k;
+    if (idx >= buf.length) break;
+    const env = noteEnvelope(k, len, { tau });
+    if (env > 0) buf[idx] += amp * env * y1;
+    const y2 = c2 * y1 - y0;
+    y0 = y1;
+    y1 = y2;
+  }
+}
+
+/** Una nota pulsada: martillo, parciales estirados, dos cuerdas y decaimiento por parcial. */
+function addPianoNote(buf, { start, len, midi, velocity, seed }) {
+  const plan = partialPlan(hz(midi));
+  let norm = 0;
+  for (const p of plan) norm += p.amp;
+  const gain = (velocity * NOTE_LEVEL) / Math.max(norm, 1e-6);
+  // Fase distinta por parcial: si todos entraran en fase, el ataque sería un chasquido.
+  const base = (midi * 0.37) % 6.283;
+  plan.forEach((p, i) => {
+    const phase = (base + i * 1.7) % 6.283;
+    addPartial(buf, start, len, p.hz, gain * p.amp, p.tau, phase);
+    if (p.k <= 3) addPartial(buf, start, len, p.hz * TWIN_DETUNE, gain * p.amp * 0.6, p.tau, phase + 1.3);
+  });
+
+  // Martillo: 12 ms de ruido filtrado, muy bajo, para que el ataque tenga cuerpo y no solo senos.
+  const rnd = mulberry32(NOISE_SEED * 31 + seed);
+  const hammer = Math.round(HAMMER_SECONDS * SAMPLE_RATE);
+  let lp = 0;
+  for (let k = 0; k < hammer; k++) {
+    const idx = start + k;
+    if (idx >= buf.length) break;
+    lp += 0.35 * (rnd() * 2 - 1 - lp);
+    const env = noteEnvelope(k, hammer, { tau: 0.004 });
+    buf[idx] += lp * env * HAMMER_LEVEL * velocity;
+  }
+}
+
+/**
  * Envuelve la cola de un buffer al principio: la muestra `i + loopSamples` se suma a la `i`.
- * Es lo que hace que la cola de la reverb (y la de la última campana) siga sonando al empezar la
+ * Es lo que hace que la cola de la reverb (y la de la última nota) siga sonando al empezar la
  * vuelta siguiente en vez de cortarse con un clic.
  */
 export function foldTail(samples, loopSamples) {
@@ -138,7 +300,7 @@ export function foldTail(samples, loopSamples) {
  * Reverb Schroeder/Freeverb en mono: cuatro combs con amortiguación (sin agudos ásperos) y dos
  * allpass. Devuelve `input.length + tailSamples` muestras para poder envolver la cola.
  */
-export function reverbTail(input, tailSamples, { feedback = 0.88, damping = 0.32 } = {}) {
+export function reverbTail(input, tailSamples, { feedback = 0.85, damping = 0.34 } = {}) {
   const out = new Float32Array(input.length + tailSamples);
   const scale = SAMPLE_RATE / 44100;
   const combs = [1557, 1617, 1491, 1422].map((d) => Math.round(d * scale));
@@ -175,109 +337,44 @@ export function reverbTail(input, tailSamples, { feedback = 0.88, damping = 0.32
   return out;
 }
 
-/** Suma una sinusoide con dos armónicos suaves (pad cálido) con su sobre. */
-function addPadVoice(buf, start, len, freq, amp, phase) {
-  const inc = (2 * Math.PI * freq) / SAMPLE_RATE;
-  for (let k = 0; k < len; k++) {
-    const idx = start + k;
-    if (idx >= buf.length) break;
-    const env = padEnvelope(k, len);
-    if (env === 0) continue;
-    const ph = inc * k + phase;    const v = Math.sin(ph) + 0.22 * Math.sin(2 * ph) + 0.08 * Math.sin(3 * ph);
-    buf[idx] += v * amp * env;
-  }
-}
-
-/** Suma una campana: fundamental, parcial inarmónico y un brillo muy bajo. */
-function addBell(buf, start, freq, amp, phase) {
-  const len = Math.round(BELL_LENGTH * SAMPLE_RATE);
-  const inc = (2 * Math.PI * freq) / SAMPLE_RATE;
-  const inc2 = inc * 2.76;
-  const inc3 = inc * 5.4;
-  for (let k = 0; k < len; k++) {
-    const idx = start + k;
-    if (idx >= buf.length) break;
-    const env = bellEnvelope(k / SAMPLE_RATE);
-    if (env < 1e-5) break;
-    const v =
-      Math.sin(inc * k + phase) +
-      0.2 * Math.sin(inc2 * k) * env +
-      0.06 * Math.sin(inc3 * k) * env * env;
-    buf[idx] += v * amp * env;
-  }
-}
-
-/** Filtro de un polo (pasabajos si `fc` es baja, pasaaltos si `type` es "hp"). */
-function onePole(buf, fc, type = "lp") {
+/**
+ * Filtro de un polo aplicado en anillo: dos pasadas para que el estado entre caliente y el loop
+ * quede exactamente periódico. Filtrar una sola vez desde cero cambiaría justo la costura.
+ */
+function ringFilter(buf, fc, type = "lp", passes = 2) {
   const a = 1 - Math.exp((-2 * Math.PI * fc) / SAMPLE_RATE);
   let y = 0;
-  for (let i = 0; i < buf.length; i++) {
-    y += a * (buf[i] - y);
-    if (type === "lp") buf[i] = y;
-    else buf[i] -= y;
+  for (let p = 0; p < passes; p++) {
+    for (let i = 0; i < buf.length; i++) {
+      y += a * (buf[i] - y);
+      if (type === "lp") buf[i] = y;
+      else buf[i] -= y;
+    }
   }
   return buf;
 }
 
 /**
- * Renderiza el loop completo en flotantes (-1..1). Es puro salvo por el PRNG con semilla fija:
+ * Renderiza el loop completo en flotantes (-1..1). Es puro salvo por los PRNG con semilla fija:
  * el mismo `bars` da siempre el mismo resultado.
  */
 export function renderLoop({ bars = BARS } = {}) {
   const loopSamples = SAMPLES_PER_BAR * bars;
   const dry = new Float32Array(loopSamples + Math.round(DRY_TAIL * SAMPLE_RATE));
-  const barSeconds = SAMPLES_PER_BAR / SAMPLE_RATE;
-  const padLen = Math.round((barSeconds + PAD_CROSSFADE) * SAMPLE_RATE);
+  for (const note of noteSchedule({ bars })) addPianoNote(dry, note);
 
-  for (let bar = 0; bar < bars; bar++) {
-    const chord = CHORDS[bar % CHORDS.length];
-    const start = bar * SAMPLES_PER_BAR;
-    // Pad: cada nota con dos osciladores apenas desafinados (coro lento, sin vibrato evidente).
-    // El desvío es muy chico (0,4 ‰) para que el batido no se oiga como un pulso sobre la voz, y
-    // la fase del segundo oscilador cambia por compás para que la respiración no sea idéntica.
-    chord.notes.forEach((midi, k) => {
-      const detune = k % 2 === 0 ? 1.0004 : 1 / 1.0004;
-      const voice = PAD_LEVEL / chord.notes.length;
-      addPadVoice(dry, start, padLen, hz(midi), voice, k * 1.7);
-      addPadVoice(dry, start, padLen, hz(midi) * detune, voice * 0.5, (k * 2.3 + bar * 1.7) % 6.283);
-    });
-    // Shimmer: la nota más aguda, dos octavas arriba, muy bajo y con trémolo lento.
-    const top = chord.notes[chord.notes.length - 1];
-    addShimmer(dry, start, padLen, hz(top + 24), SHIMMER_LEVEL, loopSamples, bar * 3);
-    // Campanas: dos por compás, fuera del pulso para que no suene a metrónomo.
-    const pattern = BELL_PATTERNS[bar % BELL_PATTERNS.length];
-    pattern.forEach((beat, k) => {
-      const at = start + Math.round(beat * SAMPLES_PER_BEAT);
-      addBell(dry, at, hz(chord.bells[k]), BELL_LEVEL, k * 0.9);
-    });
-  }
-
-  // Aire: ruido filtrado y periódico (se repite cada `loopSamples`, así la costura no chasquea).
-  const rnd = mulberry32(NOISE_SEED);
-  const air = new Float32Array(loopSamples);
-  for (let i = 0; i < loopSamples; i++) air[i] = (rnd() * 2 - 1) * AIR_LEVEL;
-  onePole(air, 2400);
-  onePole(air, 260, "hp");
-  for (let i = 0; i < dry.length; i++) {
-    const n = i % loopSamples;
-    const swell = 0.55 + 0.45 * (0.5 - 0.5 * Math.cos((2 * Math.PI * n) / loopSamples));
-    dry[i] += air[n] * swell;
-  }
-
-  // Suavizado: sin agudos ásperos y sin continua. El pasaaltos va antes de envolver la cola, nunca
-  // después: filtrar el loop ya cerrado dejaría el estado del filtro iniciado en cero y abriría un
-  // escalón justo en la costura.
-  onePole(dry, 2400);
-  onePole(dry, 2400);
-  onePole(dry, 28, "hp");
+  // La cola de la última nota se envuelve primero: así el filtro trabaja sobre un ciclo cerrado y
+  // la costura queda continua de verdad, no por suerte.
   const body = foldTail(dry, loopSamples);
+  ringFilter(body, 2400);
+  ringFilter(body, 30, "hp");
 
   const wet = foldTail(reverbTail(body, Math.round(REVERB_TAIL * SAMPLE_RATE)), loopSamples);
   const out = new Float32Array(loopSamples);
   for (let i = 0; i < loopSamples; i++) {
     // Arco dinámico de un ciclo por loop: entra y sale bajo, sin saltos ni swell de golpe.
-    const arch = 0.9 + 0.1 * (0.5 - 0.5 * Math.cos((2 * Math.PI * i) / loopSamples));
-    out[i] = (0.78 * body[i] + 0.55 * wet[i]) * arch;
+    const arch = 0.88 + 0.12 * (0.5 - 0.5 * Math.cos((2 * Math.PI * i) / loopSamples));
+    out[i] = ((1 - REVERB_MIX) * body[i] + REVERB_MIX * wet[i]) * arch;
   }
 
   let peak = 0;
@@ -285,20 +382,6 @@ export function renderLoop({ bars = BARS } = {}) {
   const gain = peak > 0 ? PEAK_TARGET / peak : 0;
   for (let i = 0; i < out.length; i++) out[i] *= gain;
   return out;
-}
-
-/** Shimmer de octava alta con trémolo de ciclos enteros por loop (periódico, sin costura). */
-function addShimmer(buf, start, len, freq, amp, loopSamples, phase) {
-  const inc = (2 * Math.PI * freq) / SAMPLE_RATE;
-  for (let k = 0; k < len; k++) {
-    const idx = start + k;
-    if (idx >= buf.length) break;
-    const env = padEnvelope(k, len);
-    if (env === 0) continue;
-    const n = idx % loopSamples;
-    const trem = 0.55 + 0.45 * Math.sin((2 * Math.PI * 2 * n) / loopSamples + phase);
-    buf[idx] += Math.sin(inc * k + phase) * amp * env * trem;
-  }
 }
 
 /** WAV PCM 16 bits mono con encabezado RIFF. */
