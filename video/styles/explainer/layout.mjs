@@ -34,10 +34,36 @@ export function fitRow(text) {
 }
 
 /** Lleva la `y` de un elemento a la banda segura; si no es un número, usa el default. */
-export function safeItemY(y, fallback = 900) {
-  const v = Number(y);
-  if (!Number.isFinite(v)) return fallback;
-  return Math.min(ITEM_BAND.bottom, Math.max(ITEM_BAND.top, v));
+export function safeItemY(y, fallback = 900, band = ITEM_BAND) {
+  const raw = Number.isFinite(Number(y)) ? Number(y) : fallback;
+  return Math.min(band.bottom, Math.max(band.top, raw));
+}
+
+/** Franja del texto cuando la escena también tiene un mockup: arriba, sin tocarlo (T22). */
+export const TEXT_ABOVE_SUBJECT = { top: 190, bottom: 430 };
+
+/** Dónde queda el mockup cuando comparte escena con texto: abajo, dejando la franja de arriba. */
+export const SUBJECT_WITH_TEXT_Y = 1620;
+
+/** Un mockup centrado, sin texto que esquivar. */
+export const SUBJECT_ALONE_Y = 1400;
+
+/** Tipos de elemento que ocupan una línea de texto y por lo tanto necesitan su franja. */
+const TEXT_ITEMS = new Set(["name", "text", "quote", "cite", "bubble"]);
+
+/**
+ * Reparto vertical de una escena del pack explicativo (T22).
+ *
+ * El texto del plan no puede pisar el mockup: si la escena tiene sujeto de interfaz y además texto,
+ * el mockup baja y el texto se queda en la franja de arriba. Si no hay texto, el mockup va centrado
+ * y los elementos numéricos usan la banda de siempre.
+ */
+export function explainerSceneLayout({ items = [], hasSubject = false } = {}) {
+  const hasText = items.some((i) => TEXT_ITEMS.has(i?.t));
+  if (!hasSubject || !hasText) {
+    return { subjectY: SUBJECT_ALONE_Y, band: ITEM_BAND };
+  }
+  return { subjectY: SUBJECT_WITH_TEXT_Y, band: TEXT_ABOVE_SUBJECT };
 }
 
 /**

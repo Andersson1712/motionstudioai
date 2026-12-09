@@ -10,6 +10,7 @@ import { DEFAULT_PACK, PACK_NAMES, getPack } from "../packs.mjs";
 import {
   ITEM_BAND,
   cutAtWord,
+  explainerSceneLayout,
   activeChunkIndex,
   keywordFlags,
   kickerLabel,
@@ -521,4 +522,39 @@ test("el pack bíblico descarta las palabras de mockup: son personas, no pantall
   const f = plan.scenes[0].figures[0];
   assert.equal(f.title, undefined);
   assert.equal(f.rows, undefined);
+});
+
+// T22: el texto del plan no puede pisar el mockup. Es geometría, no criterio del modelo: si la escena
+// tiene sujeto de interfaz y texto, el mockup baja y el texto se queda en la franja de arriba.
+test("con mockup y texto, el texto va arriba y el mockup abajo", () => {
+  const l = explainerSceneLayout({ items: [{ t: "name", text: "PEDIDO" }], hasSubject: true });
+  assert.deepEqual(l.band, { top: 190, bottom: 430 });
+  assert.ok(l.subjectY > ITEM_BAND.bottom, "el mockup tiene que despejar la franja del texto");
+  assert.ok(l.subjectY - 880 > l.band.bottom, "el alto del celular no puede invadir el texto");
+});
+
+test("sin texto, o sin mockup, se mantiene el reparto de siempre", () => {
+  assert.deepEqual(explainerSceneLayout({ items: [], hasSubject: true }), {
+    subjectY: 1400,
+    band: ITEM_BAND,
+  });
+  assert.deepEqual(explainerSceneLayout({ items: [{ t: "name", text: "X" }], hasSubject: false }), {
+    subjectY: 1400,
+    band: ITEM_BAND,
+  });
+});
+
+test("un elemento numérico no fuerza el reparto: sólo el texto ocupa franja", () => {
+  const l = explainerSceneLayout({ items: [{ t: "counter", value: "3" }], hasSubject: true });
+  assert.deepEqual(l.band, ITEM_BAND);
+});
+
+// El default de un elemento también es una posición: si la escena cambió de franja, el default no
+// puede quedarse en la de siempre. Sin esto, el titular se dibujaba sobre el mockup aunque el
+// reparto le hubiera dado la franja de arriba.
+test("el default de un elemento también respeta la banda de la escena", () => {
+  assert.equal(safeItemY(undefined, 760, { top: 190, bottom: 430 }), 430);
+  assert.equal(safeItemY(undefined, 100, { top: 190, bottom: 430 }), 190);
+  assert.equal(safeItemY(1200, 760, { top: 190, bottom: 430 }), 430);
+  assert.equal(safeItemY(undefined, 760), 760);
 });

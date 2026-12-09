@@ -329,7 +329,10 @@ const ChatBubble: React.FC<{ text: string; y: number; at: number; color?: string
 };
 
 /** Un elemento del plan, resuelto con las piezas de este pack. */
-export const Item: React.FC<{ item: PlanItem }> = ({ item }) => {
+export const Item: React.FC<{ item: PlanItem; band?: { top: number; bottom: number } }> = ({
+  item,
+  band,
+}) => {
   const delay = Math.round((item.at ?? 0) * 30);
   switch (item.t) {
     case "name":
@@ -337,7 +340,7 @@ export const Item: React.FC<{ item: PlanItem }> = ({ item }) => {
         <Headline
           text={item.text}
           sub={item.sub}
-          y={safeItemY(undefined, 760)}
+          y={safeItemY(undefined, 760, band)}
           size={item.size ?? 84}
           at={delay}
         />
@@ -347,7 +350,7 @@ export const Item: React.FC<{ item: PlanItem }> = ({ item }) => {
         <Meter
           value={item.value ?? ""}
           label={item.label}
-          y={safeItemY(undefined, 960)}
+          y={safeItemY(undefined, 960, band)}
           at={delay}
           color={item.color}
         />
@@ -358,18 +361,18 @@ export const Item: React.FC<{ item: PlanItem }> = ({ item }) => {
           to={item.to}
           from={item.from ?? 0}
           unit={item.unit}
-          y={safeItemY(undefined, 860)}
+          y={safeItemY(undefined, 860, band)}
           at={delay}
           color={item.color}
         />
       );
     case "cite":
-      return <CiteLabel text={item.text} y={safeItemY(undefined, 1200)} at={delay} />;
+      return <CiteLabel text={item.text} y={safeItemY(undefined, 1200, band)} at={delay} />;
     case "bignum":
       return (
         <BigNumber
           value={item.value}
-          y={safeItemY(undefined, 880)}
+          y={safeItemY(undefined, 880, band)}
           at={delay}
           color={item.color}
           strike={item.strike}
@@ -377,13 +380,13 @@ export const Item: React.FC<{ item: PlanItem }> = ({ item }) => {
       );
     case "quote":
       return item.lines?.length ? (
-        <QuoteStack lines={item.lines} y={safeItemY(undefined, 640)} at={delay} />
+        <QuoteStack lines={item.lines} y={safeItemY(undefined, 640, band)} at={delay} />
       ) : null;
     case "text":
       return (
         <UiText
           text={item.text}
-          y={safeItemY(item.y, 1200)}
+          y={safeItemY(item.y, 1200, band)}
           at={delay}
           color={item.color}
         />
@@ -392,7 +395,7 @@ export const Item: React.FC<{ item: PlanItem }> = ({ item }) => {
       return (
         <ChatBubble
           text={item.text}
-          y={safeItemY(item.y, 900)}
+          y={safeItemY(item.y, 900, band)}
           at={delay}
           color={item.color}
         />
