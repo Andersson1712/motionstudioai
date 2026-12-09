@@ -427,6 +427,8 @@ const Scene: React.FC<{
                 pose={(f.pose ?? "idle") as never}
                 flip={f.flip}
                 glow={f.glow ?? 0}
+                title={f.title}
+                rows={f.rows}
               />
             ) : pack === "cartoon" ? (
               <Chibi

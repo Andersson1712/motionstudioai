@@ -1,4 +1,5 @@
 /** Guion, plan de escenas y validación. La IA elige piezas del pack; nunca escribe JSX. */
+import { ROW, cutAtWord } from "../styles/explainer/layout.mjs";
 import { readdirSync } from "node:fs";
 import path from "node:path";
 import { chat, parseJson } from "./ai.mjs";
@@ -49,6 +50,13 @@ export function buildPlanPrompt(script, duration, packName = DEFAULT_PACK) {
   const figuresLabel = pack.figuresLabel ?? 'PERSONAJES ("figure")';
   const figuresRule =
     pack.figureRule ?? "varía el personaje, no repitas el mismo en todo el video";
+  // T20: las palabras del mockup son contenido, no decoración: salen del guion o no van.
+  const wordsRule = pack.mockupWords
+    ? `
+- "title" y "rows" son las palabras REALES que se leen en la pantalla: "title" es el titular corto
+  (máximo 4 palabras) y "rows" son hasta 4 renglones de 2 a 4 palabras para la lista. Salen del guion;
+  no inventes marcas, precios ni platillos, y no los repitas si ya los dice el subtítulo.`
+    : "";
   const posesList = pack.posesHint ?? pack.poses.join(", ");
   const setsLabel = pack.setsLabel ?? 'DECORADOS ("sets")';
   const setsRule =
@@ -88,6 +96,7 @@ ${figuresLabel}: ${figuresRule}.
 - Posición: x entre ${pack.figureBox.x[0]} y ${pack.figureBox.x[1]} (540 = centro), y entre ${pack.figureBox.y[0]} y ${pack.figureBox.y[1]},
   "scale" entre ${scale[0]} y ${scale[1]} (1 = alto normal), "flip" para mirar al otro lado.
 - Puedes usar "figures": [...] con dos personajes cuando haya diálogo, confrontación o multitud.
+${wordsRule}
 
 ${setsLabel}: ${setsRule}.
 - ${pack.setsHint}.
@@ -224,6 +233,24 @@ function normalizeItem(it, sceneIndex) {
   }
 }
 
+/** Límites de las palabras del mockup: lo que entra en la pantalla sin recortarse (T20). */
+export const MAX_TITLE_CHARS = 28;
+export const MAX_ROW_CHARS = ROW.maxChars;
+export const MAX_ROWS = 4;
+
+/** Palabras reales del mockup: se recortan al espacio disponible, nunca se inventan. */
+function normalizeMockupWords(f) {
+  const out = {};
+  const title = typeof f.title === "string" ? cutAtWord(f.title, MAX_TITLE_CHARS) : "";
+  if (title) out.title = title;
+  const rows = (Array.isArray(f.rows) ? f.rows : [])
+    .map((r) => (typeof r === "string" ? cutAtWord(r, MAX_ROW_CHARS) : ""))
+    .filter(Boolean)
+    .slice(0, MAX_ROWS);
+  if (rows.length) out.rows = rows;
+  return out;
+}
+
 function normalizeFigure(f, pack) {
   if (!f || typeof f !== "object") return null;
   const [scaleLo, scaleHi] = pack.scaleRange ?? [0.7, 1.5];
@@ -235,6 +262,7 @@ function normalizeFigure(f, pack) {
     scale: clampNum(f.scale, scaleLo, scaleHi, 1),
     ...(f.flip ? { flip: true } : {}),
     ...(Number.isFinite(Number(f.glow)) ? { glow: clampNum(f.glow, 0, 1, 0) } : {}),
+    ...(pack.mockupWords ? normalizeMockupWords(f) : {}),
   };
 }
 

@@ -9,6 +9,7 @@ import { buildPlanPrompt, planIsStale, validatePlan } from "./plan-build.mjs";
 import { DEFAULT_PACK, PACK_NAMES, getPack } from "../packs.mjs";
 import {
   ITEM_BAND,
+  cutAtWord,
   activeChunkIndex,
   keywordFlags,
   kickerLabel,
@@ -437,4 +438,87 @@ test("los elementos gráficos del pack explainer se quedan fuera de la banda de 
   assert.equal(safeItemY(1600, 900), ITEM_BAND.bottom);
   assert.equal(safeItemY(200, 900), ITEM_BAND.top);
   assert.equal(safeItemY(1000, 900), 1000);
+});
+
+// T20: los mockups del pack explicativo dejan de dibujar barras de relleno. Las palabras tienen que
+// venir del guion, así que el contrato arranca en el plan: el prompt las pide y la normalización las
+// conserva. Sin esto, `subjects.tsx` sólo podría inventar texto, que es justo lo que S11 prohíbe.
+test("el prompt del pack explicativo pide las palabras reales del mockup", () => {
+  const messages = buildPlanPrompt("Un guion sobre pedir delivery.", 10, "explainer");
+  const prompt = messages.map((m) => m.content).join("\n\n");
+  assert.match(prompt, /"title"/);
+  assert.match(prompt, /"rows"/);
+  assert.match(prompt, /del guion/);
+});
+
+test("el plan del pack explicativo conserva las palabras del mockup", () => {
+  const plan = validatePlan(
+    {
+      keywords: [],
+      scenes: [
+        {
+          from: 0,
+          to: 4,
+          sky: "night",
+          figure: {
+            kind: "phone",
+            pose: "idle",
+            title: "  Pedido  ",
+            rows: ["Milanesa napolitana", "  Lo de Moni  ", "", "fila tres", "fila cuatro", "fila cinco"],
+          },
+        },
+      ],
+    },
+    duration,
+    "explainer",
+  );
+  const f = plan.scenes[0].figures[0];
+  assert.equal(f.title, "Pedido");
+  // «Milanesa napolitana» no entra en el renglón: se corta en la palabra, no por la mitad.
+  assert.deepEqual(f.rows, ["Milanesa", "Lo de Moni", "fila tres", "fila cuatro"]);
+});
+
+test("un renglón que no entra se corta en el límite de palabra, no por la mitad", () => {
+  assert.equal(cutAtWord("Milanesa napolitana", 16), "Milanesa");
+  assert.equal(cutAtWord("Flan casero", 16), "Flan casero");
+  assert.equal(cutAtWord("Napolitana", 16), "Napolitana");
+});
+
+test("un renglón larguísimo se recorta en vez de salirse de la pantalla", () => {
+  const plan = validatePlan(
+    {
+      keywords: [],
+      scenes: [
+        {
+          from: 0,
+          to: 4,
+          sky: "night",
+          figure: { kind: "phone", pose: "idle", rows: ["x".repeat(200)] },
+        },
+      ],
+    },
+    duration,
+    "explainer",
+  );
+  assert.equal(plan.scenes[0].figures[0].rows[0].length, 16);
+});
+
+test("el pack bíblico descarta las palabras de mockup: son personas, no pantallas", () => {
+  const plan = validatePlan(
+    {
+      keywords: [],
+      scenes: [
+        {
+          from: 0,
+          to: 4,
+          sky: "sunset",
+          figure: { kind: "elder", pose: "idle", title: "Pedido", rows: ["Uno"] },
+        },
+      ],
+    },
+    duration,
+  );
+  const f = plan.scenes[0].figures[0];
+  assert.equal(f.title, undefined);
+  assert.equal(f.rows, undefined);
 });

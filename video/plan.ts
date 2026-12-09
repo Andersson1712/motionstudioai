@@ -58,6 +58,10 @@ export type Figure = {
   look?: number;
   glow?: number;
   flip?: boolean;
+  /** Titular real de la pantalla (sólo packs de interfaz, T20). Sale del guion, no se inventa. */
+  title?: string;
+  /** Renglones reales del mockup, hasta cuatro (T20). */
+  rows?: string[];
 };
 
 /** Piezas de decorado del kit: cada tipo corresponde a un componente ya existente. */

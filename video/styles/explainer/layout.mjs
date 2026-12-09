@@ -11,6 +11,28 @@
  */
 export const ITEM_BAND = { top: 560, bottom: 1290 };
 
+/**
+ * Renglón de la lista del celular (T20). El ancho útil es el que queda entre las dos barras de la
+ * fila; la palabra se corta ahí y el componente dibuja con esta misma fuente. Una sola fuente para
+ * el plan y para el dibujo: el plan recorta y el renderer vuelve a recortar, porque un `plan.json`
+ * editado a mano no pasa por la normalización.
+ */
+export const ROW = { maxChars: 16, font: 22, width: 188 };
+
+/** Recorta al ancho disponible en el límite de palabra: cortar por la mitad inventa una palabra. */
+export function cutAtWord(text, cap) {
+  const s = String(text ?? "").trim();
+  if (s.length <= cap) return s;
+  const slice = s.slice(0, cap);
+  const space = slice.lastIndexOf(" ");
+  return space >= cap * 0.4 ? slice.slice(0, space) : slice.trimEnd();
+}
+
+/** La palabra de un renglón, ya recortada al ancho del renglón. */
+export function fitRow(text) {
+  return cutAtWord(text, ROW.maxChars);
+}
+
 /** Lleva la `y` de un elemento a la banda segura; si no es un número, usa el default. */
 export function safeItemY(y, fallback = 900) {
   const v = Number(y);
