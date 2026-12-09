@@ -64,6 +64,7 @@ import { Prop as ExplainerProp } from "./styles/explainer/props";
 import { Item as ExplainerItem } from "./styles/explainer/items";
 import { transitionStyle } from "./lib/transition.mjs";
 import { visibleItems } from "./lib/caption-dedupe.mjs";
+import { explainerSceneLayout } from "./styles/explainer/layout.mjs";
 import type {
   Caption,
   Figure,
@@ -127,14 +128,15 @@ const Wrap: React.FC<{ tr?: PlanTransition; children: React.ReactNode }> = ({ tr
 
 /** Un ítem del kit, posicionado como en la referencia. `zoom` es el zoom máximo de la escena: el
  * título lo necesita para no salirse del cuadro (T27). */
-const Item: React.FC<{ item: PlanItem; pack: PackName; zoom?: number }> = ({
-  item,
-  pack,
-  zoom = 1,
-}) => {
+const Item: React.FC<{
+  item: PlanItem;
+  pack: PackName;
+  zoom?: number;
+  band?: { top: number; bottom: number };
+}> = ({ item, pack, zoom = 1, band }) => {
   const delay = Math.round((item.at ?? 0) * 30);
   // El pack explicativo tiene sus propios gráficos: interfaz oscura, naranja de acento.
-  if (pack === "explainer") return <ExplainerItem item={item} />;
+  if (pack === "explainer") return <ExplainerItem item={item} band={band} />;
   const cartoon = pack === "cartoon";
   switch (item.t) {
     case "name":
@@ -359,6 +361,11 @@ const Scene: React.FC<{
   // desde que el subtítulo vive en el centro (S15). El pack `explainer` tiene sus propios gráficos
   // y sus propios subtítulos: la regla no lo toca.
   const items = pack === "explainer" ? (scene.items ?? []) : visibleItems(scene, captions);
+  // T22: en el pack explicativo el texto del plan y el mockup no comparten franja.
+  const exLayout =
+    pack === "explainer"
+      ? explainerSceneLayout({ items, hasSubject: figures.length > 0 })
+      : null;
   return (
     <>
       {pack === "explainer" && scene.kicker ? (
@@ -421,12 +428,14 @@ const Scene: React.FC<{
               <ExplainerSubject
                 key={i}
                 x={f.x ?? 540}
-                y={f.y ?? 1400}
+                y={exLayout ? exLayout.subjectY : (f.y ?? 1400)}
                 s={f.scale ?? 1}
                 kind={(f.kind ?? "phone") as never}
                 pose={(f.pose ?? "idle") as never}
                 flip={f.flip}
                 glow={f.glow ?? 0}
+                title={f.title}
+                rows={f.rows}
               />
             ) : pack === "cartoon" ? (
               <Chibi
@@ -443,7 +452,13 @@ const Scene: React.FC<{
             ),
           )}
           {items.map((it, i) => (
-            <Item key={i} item={it} pack={pack} zoom={Math.max(from[2] ?? 1, to[2] ?? 1)} />
+            <Item
+              key={i}
+              item={it}
+              pack={pack}
+              zoom={Math.max(from[2] ?? 1, to[2] ?? 1)}
+              band={exLayout?.band}
+            />
           ))}
         </Screen>
       </Cam>

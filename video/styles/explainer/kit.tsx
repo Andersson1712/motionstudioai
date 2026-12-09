@@ -361,12 +361,36 @@ export const Bar: React.FC<{
   <rect x={x} y={y} width={w} height={h} rx={r ?? h / 2} fill={fill} opacity={opacity} />
 );
 
-/** Miniatura circular de producto, sin dibujar comida: degradado ámbar sobre disco oscuro. */
-export const Thumb: React.FC<{ cx: number; cy: number; r: number }> = ({ cx, cy, r }) => (
+/**
+ * Miniatura circular de producto. Con `label` muestra las iniciales de la palabra que etiqueta (T21):
+ * un degradado ámbar no dice nada, y el sujeto tiene que significar algo según el guion.
+ */
+export const Thumb: React.FC<{ cx: number; cy: number; r: number; label?: string }> = ({
+  cx,
+  cy,
+  r,
+  label,
+}) => (
   <g>
     <circle cx={cx} cy={cy} r={r} fill="rgba(255,255,255,0.08)" />
     <circle cx={cx} cy={cy} r={r * 0.78} fill={C.orange} opacity={0.55} />
-    <circle cx={cx - r * 0.22} cy={cy - r * 0.26} r={r * 0.34} fill={C.amber} opacity={0.7} />
-    <circle cx={cx + r * 0.26} cy={cy + r * 0.18} r={r * 0.22} fill="#8a4a12" opacity={0.6} />
+    {label ? (
+      <text
+        x={cx}
+        y={cy + r * 0.24}
+        textAnchor="middle"
+        fontFamily={FONT}
+        fontSize={r * 0.82}
+        fontWeight={800}
+        fill="#241203"
+      >
+        {label}
+      </text>
+    ) : (
+      <>
+        <circle cx={cx - r * 0.22} cy={cy - r * 0.26} r={r * 0.34} fill={C.amber} opacity={0.7} />
+        <circle cx={cx + r * 0.26} cy={cy + r * 0.18} r={r * 0.22} fill="#8a4a12" opacity={0.6} />
+      </>
+    )}
   </g>
 );

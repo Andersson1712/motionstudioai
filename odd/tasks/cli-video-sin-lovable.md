@@ -50,30 +50,30 @@ Feature branch: `feat/cli-video-sin-lovable` · Entrega en work-unit commits · 
 
 | ID  | Tarea                                                                        | Specs      | Ruta   | Commit |
 | --- | ---------------------------------------------------------------------------- | ---------- | ------ | ------ |
-| T1  | Kit visual determinista portado desde la plantilla de referencia             | S1, S2     | inline | —      |
-| T2  | Resolución de proveedor/credenciales del entorno + cliente OpenAI-compatible | S3         | inline | —      |
-| T3  | Guion con IA y validación de esquema                                         | S3, S7     | inline | —      |
-| T4  | Voz con ElevenLabs y tiempos por palabra desde la alineación                 | S2, S7     | inline | —      |
-| T5  | Composición Remotion que renderiza el plan de escenas + subtítulos           | S1, S2, S7 | inline | —      |
-| T6  | Revisión por stills y hoja de contacto                                       | S2         | inline | —      |
-| T7  | Render MP4 con audio y SFX                                                   | S2, S7     | inline | —      |
-| T8  | CLI que orquesta el flujo completo y documentación de uso                    | S2, S6     | inline | —      |
-| T9  | Retiro de Lovable: IA, build, telemetría y docs                              | S3, S4     | inline | —      |
-| T10 | Retiro de Lovable: autenticación y rutas protegidas sin login                | S4, S5     | inline | —      |
+| T1  | Kit visual determinista portado desde la plantilla de referencia             | S1, S2     | inline | 4e5440a      |
+| T2  | Resolución de proveedor/credenciales del entorno + cliente OpenAI-compatible | S3         | inline | 4e5440a      |
+| T3  | Guion con IA y validación de esquema                                         | S3, S7     | inline | 4e5440a      |
+| T4  | Voz con ElevenLabs y tiempos por palabra desde la alineación                 | S2, S7     | inline | 4e5440a      |
+| T5  | Composición Remotion que renderiza el plan de escenas + subtítulos           | S1, S2, S7 | inline | 4e5440a      |
+| T6  | Revisión por stills y hoja de contacto                                       | S2         | inline | 4e5440a      |
+| T7  | Render MP4 con audio y SFX                                                   | S2, S7     | inline | 4e5440a      |
+| T8  | CLI que orquesta el flujo completo y documentación de uso                    | S2, S6     | inline | 4e5440a      |
+| T9  | Retiro de Lovable: IA, build, telemetría y docs                              | S3, S4     | inline | 5c8bf99      |
+| T10 | Retiro de Lovable: autenticación y rutas protegidas sin login                | S4, S5     | inline | fase 2      |
 | T11 | Ampliar el contrato del plan: personajes, decorados y tarjetas de capítulo    | S1, S2     | inline | 612b949 |
 | T12* | Packs de estilo (`packs.mjs`) y pack 2D `cartoon`                          | S1, S2     | inline | 999252f |
 | T14 | Compuerta de revisión antes de gastar CPU en el render (`check`)              | S2         | inline | a928b81 |
 | T15 | Pack `explainer` con el diseño de `menu4d` (UI oscura)                            | S1, S2, S8  | inline | 5e8d760 |
-| T20 | Contenido real dentro de los mockups, no barras de relleno                        | S8, S10     | inline | —      |
-| T21 | Sujeto con significado según el guion (hoy es una esfera genérica)                | S8, S10     | inline | —      |
-| T22 | El texto del plan no puede pisar los mockups                                      | S8          | inline | —      |
+| T20 | Contenido real dentro de los mockups, no barras de relleno                        | S8, S10     | inline | c4c7439      |
+| T21 | Sujeto con significado según el guion (hoy es una esfera genérica)                | S8, S10     | inline | 095904c      |
+| T22 | El texto del plan no puede pisar los mockups                                      | S8          | inline | f8289ce      |
 | T23 | Pista celestial propia, por defecto en los videos bíblicos                        | S12         | inline | 40bbb55 |
 | T24 | Aceptar un guion provisto por el usuario en vez de inventarlo                     | S13         | inline | 27613f4 |
 | T25 | Pista con timbre de piano y notas cortas                                          | S14         | inline | 2732bf0 |
 | T26 | Subtítulos al centro, un poco debajo del centro, con la banda de la compuerta      | S15         | inline | 75d8a47 |
-| T27 | El título de apertura no se recorta con el zoom de cámara                          | S1, S2      | inline | —      |
+| T27 | El título de apertura no se recorta con el zoom de cámara                          | S1, S2      | inline | 3a5833e      |
 | T17 | Quitar las tarjetas de capítulo: nada interrumpe el flujo                         | S9          | inline | ea35732 |
-| T18 | Personajes y escenas propios del guion, sin siluetas genéricas                    | S1, S10     | inline | —      |
+| T18 | Personajes y escenas propios del guion, sin siluetas genéricas                    | S1, S10     | inline | 2a5d588      |
 | T19 | Tema bíblico: armonía y esperanza, sin elementos ajenos al guion                   | S2, S11     | inline | caf9467 |
 | T16 | `plan` se niega a reutilizar un plan de otro audio                            | S2, S7     | inline | 0998447 |
 
@@ -353,3 +353,71 @@ referencia, no código nuevo. El código original de la rama es `PlanVideo.tsx`,
   problemas» sobre los 12 stills antes del render. La rama va 24 commits y ~12 k líneas sobre
   `origin/main`: la estrategia de entrega (tajadas o PR encadenado) se decide antes de abrir PR, no
   después. No hay push.
+- **L32** (T27 hecho, `3a5833e`) — el título de apertura se recortaba porque `NameTitle` vive dentro
+  del grupo de `Cam`: con «NO TENGAS MIEDO» a 88 px y zoom 1,06 el ancho real era ~1038 px sobre un
+  cuadro de 1080. Nuevo módulo puro `video/lib/title-fit.mjs`: el ancho útil es el del cuadro dividido
+  por el zoom máximo de la escena, menos 64 px de aire por lado, y el avance se estima en 0,78 em por
+  mayúscula (medido sobre el render de Cinzel; el primer intento con 0,62 no disparaba y el still
+  seguía mostrando «O TENGAS»). Cuando el título no entra, tamaño y espaciado se achican por el mismo
+  factor y el componente fija `textLength` al ancho útil con `lengthAdjust`, así el resultado no depende
+  de la métrica de la fuente. Un título que ya entra no se toca. 8 tests nuevos; verificado sobre el
+  still de 2,2 s y sobre el MP4 re-renderizado (34,944 s, compuerta «sin problemas»).
+- **L33** (T18 cerrado, `2a5d588`) — las siluetas de relleno salieron en T19 (`caf9467`) y la validación
+  del plan ya rechaza el personaje `shadow`, pero `religion.tsx` seguía dibujándolo: la rama de la
+  cabeza, `LOOK.shadow`, el cinturón y la banda condicionados a ese kind. Fuera `Kind: "shadow"`, su
+  look, `shadowKind` y las tres ramas. Sin cambio de comportamiento: 110 tests en verde y un still de
+  6,5 s confirma que la figura real (jesus, barba, banda, aureola) se dibuja igual.
+- **L34** (registro y estrategia de entrega) — se completó la columna de commits que faltaba: T1-T8
+  salieron en `4e5440a` (CLI por código con el kit), el desligue de IA de Lovable en `5c8bf99` y el
+  cierre de T9 en `ac8f3ce`. **T10 sigue pendiente y no por olvido**: `src/` conserva 25 menciones a
+  Lovable, `useAuth`, la ruta `login` y las rutas protegidas, y por S6 el editor va después del CLI.
+  Decisión del humano: continuar con el editor después de T20-T22. Entrega acordada: **PR encadenado
+  por tramos** (tabla `## Entrega`), porque la rama va 27 commits y ~12,3k líneas sobre `origin/main`.
+  Se retoma T20-T22 (reanudados: S13 los había dejado en pausa).
+- **L34.1** (alcance de T20-T22, anotado antes de escribir código) — el pack `explainer` dibuja hoy
+  barras (`Bar` en `styles/explainer/kit.tsx`) donde debería haber palabras, y el sujeto es una esfera
+  genérica. Los tres pedidos comparten una sola causa: el plan no lleva contenido para el mockup. Se
+  resuelve en un solo contrato: el plan gana las palabras reales del mockup, `subjects.tsx` las dibuja
+  y la compuerta comprueba que el texto del plan no las pise. Sin ese contrato, T20 y T21 se reducen a
+  cambiar dibujos a mano por video, que es lo que el feature quiere evitar.
+
+
+
+### Tramos del PR encadenado
+
+Decidido en L34: la entrega va en PRs encadenados, cada uno apoyado en el anterior. El tip de cada
+tramo es el commit donde se abre su PR; el tramo 4 sigue abierto (T20-T22 y lo de T10 entran ahí o
+abren un tramo 5).
+
+| Tramo | Contenido                                                | Specs          | Tip     |
+| ----- | -------------------------------------------------------- | -------------- | ------- |
+| 1     | Base del CLI: kit, proveedor, guion, voz, stills, render   | S1-S6, S7      | 612b949 |
+| 2     | Packs, compuerta, desligue de Lovable, pack explainer      | S4, S8-S11     | 5e8d760 |
+| 3     | Narrativa bíblica, pista propia y guion del usuario        | S10-S13        | 1aa0a41 |
+| 4     | Pulido de audio y subtítulos, título y código muerto       | S12, S14, S15  | 2a5d588 |
+| 4b    | Fidelidad del pack explainer: palabras, sujeto y reparto    | S8, S10        | 095904c |
+- **L35** (T20, T21 y T22 hechos) — el pack `explainer` dejó de ser un esqueleto. Los tres pedidos
+  tenían la misma causa: el plan no llevaba palabras para el mockup, así que el componente no tenía
+  qué dibujar y ponía barras. `Figure` gana `title` y `rows`; el prompt del pack las pide como palabras
+  reales del guion y el pack bíblico las descarta (son personas, no pantallas).
+  - **T20** (`c4c7439`): el celular dibuja el titular en el encabezado y cada renglón con su palabra.
+    El ancho vive en `styles/explainer/layout.mjs` (`ROW`, `cutAtWord`, `fitRow`) y lo usan el plan y el
+    dibujo: un `plan.json` editado a mano no pasa por la normalización, así que el renderer recorta otra
+    vez. El corte es en el límite de palabra: «Milanesa napolitana» se corta en «Milanesa», no por la
+    mitad. Primera verificación fallida: la palabra se metía debajo del chip naranja de la fila, porque
+    el renderer confiaba en el plan.
+  - **T21** (`095904c`): `subjectInitials()` convierte la «esfera genérica» en las iniciales de la
+    palabra que la miniatura etiqueta, salteando partículas («Lo de Moni» → LM). Se calcula sobre el
+    texto ya recortado para que inicial y palabra no se contradigan.
+  - **T22** (`f8289ce`): `explainerSceneLayout()` decide el reparto vertical: con mockup y texto, el
+    mockup baja a 1620 y el texto se queda en la franja 190-430; sin texto queda como estaba.
+  - **Defecto que encontró la verificación visual, no los tests**: `safeItemY` devolvía el default sin
+    pasarlo por la banda, así que el titular seguía dibujándose en 760 aunque la escena le hubiera dado
+    430. Ahora el default también es una posición y se acota.
+  - 13 tests nuevos en total (119 en verde). Verificado sobre los stills de 2 s del pack explicativo.
+- **L36** (deuda de fidelidad, lo que queda) — el renglón del celular está acotado a 16 caracteres
+  porque la zona de texto de la fila mide 188 px entre la miniatura y el chip; «Milanesa napolitana»
+  completo no entra y se lee «Milanesa». El prompt pide renglones de 2 a 4 palabras, que sí entran. Si
+  se quiere el nombre completo, hay que mover el chip de precio o bajar la fuente: es una decisión de
+  diseño, no un bug.
+

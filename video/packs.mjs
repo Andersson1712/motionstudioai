@@ -115,6 +115,8 @@ Naranja como único acento, texto blanco. Nada de ilustraciones dibujadas ni per
     figures: ["phone", "card", "pill", "ring"],
     figuresHint: `phone (celular con la app abierta), card (tarjeta de producto o de pedido), pill (píldora de
   estado), ring (anillo de progreso o de tiempo)`,
+    // T20: el sujeto de interfaz lleva palabras reales del guion en vez de barras de relleno.
+    mockupWords: true,
     figuresLabel: `SUJETOS ("figure")`,
     figureRule: `este pack no tiene personas, el sujeto es la interfaz: varía entre phone, card, pill y ring según lo que se
   cuenta, no repitas el mismo en todas las escenas`,

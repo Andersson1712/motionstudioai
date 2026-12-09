@@ -13,7 +13,8 @@
  */
 import React from "react";
 import { interpolate, useCurrentFrame } from "remotion";
-import { Bar, C, Check, easeOut, Halo, Thumb, usePop, useUid } from "./kit";
+import { Bar, C, Check, easeOut, FONT, Halo, Thumb, usePop, useUid } from "./kit";
+import { ROW, fitRow, subjectInitials } from "./layout.mjs";
 
 export type SubjectKind = "phone" | "card" | "pill" | "ring";
 export type SubjectPose =
@@ -32,7 +33,7 @@ type Pose = SubjectPose;
 const PW = 470;
 const PH = 880;
 
-const PhoneRows: React.FC<{ pose: Pose; f: number }> = ({ pose, f }) => {
+const PhoneRows: React.FC<{ pose: Pose; f: number; words: string[] }> = ({ pose, f, words }) => {
   const rows = [0, 1, 2, 3];
   return (
     <g>
@@ -59,9 +60,24 @@ const PhoneRows: React.FC<{ pose: Pose; f: number }> = ({ pose, f }) => {
               stroke={active ? C.orange : "transparent"}
               strokeWidth={3}
             />
-            <Thumb cx={-142} cy={top + 50} r={34} />
-            <Bar x={-92} y={top + 30} w={150} />
-            <Bar x={-92} y={top + 58} w={92} h={12} opacity={0.3} />
+            <Thumb cx={-142} cy={top + 50} r={34} label={subjectInitials(fitRow(words[i]))} />
+            {words[i] ? (
+              <text
+                x={-92}
+                y={top + 58}
+                fontFamily={FONT}
+                fontSize={ROW.font}
+                fontWeight={600}
+                fill="#eaf1fb"
+              >
+                {fitRow(words[i])}
+              </text>
+            ) : (
+              <>
+                <Bar x={-92} y={top + 30} w={150} />
+                <Bar x={-92} y={top + 58} w={92} h={12} opacity={0.3} />
+              </>
+            )}
             <Bar x={112} y={top + 42} w={64} h={16} fill={C.orange} opacity={0.95} />
           </g>
         );
@@ -135,12 +151,13 @@ const PhoneConfirm: React.FC<{ f: number }> = ({ f }) => {
   );
 };
 
-const Phone: React.FC<{ pose: Pose }> = ({ pose }) => {
+const Phone: React.FC<{ pose: Pose; title?: string; rows?: string[] }> = ({ pose, title, rows }) => {
   const f = useCurrentFrame();
   const id = useUid("phone");
   const p = usePop(0, 13);
   const tilt = pose === "tilt" ? interpolate(f, [0, 14], [0, 1], easeOut) : 0;
-  const rows = pose === "confirm" || pose === "scan";
+  const list = pose === "confirm" || pose === "scan";
+  const words = rows ?? [];
   return (
     <g>
       {(pose === "pulse" || pose === "focus") && <Halo r={520} k={pose === "pulse" ? 1 : 0.45} />}
@@ -170,13 +187,19 @@ const Phone: React.FC<{ pose: Pose }> = ({ pose }) => {
         <Bar x={-186} y={-800} w={46} h={14} opacity={0.6} />
         <Bar x={120} y={-800} w={68} h={12} opacity={0.5} />
         {/* encabezado de la app */}
-        <Bar x={-186} y={-756} w={152} h={22} opacity={0.9} />
+        {title ? (
+          <text x={-186} y={-748} fontFamily={FONT} fontSize={32} fontWeight={700} fill="#f2f7ff">
+            {title}
+          </text>
+        ) : (
+          <Bar x={-186} y={-756} w={152} h={22} opacity={0.9} />
+        )}
         <Bar x={-186} y={-720} w={86} h={12} opacity={0.32} />
         <rect x={104} y={-770} width={82} height={34} rx={17} fill={C.orange} opacity={0.92} />
         <Bar x={-186} y={-690} w={372} h={2} opacity={0.08} />
         {pose === "scan" ? <PhoneQr f={f} /> : null}
         {pose === "confirm" ? <PhoneConfirm f={f} /> : null}
-        {!rows ? <PhoneRows pose={pose} f={f} /> : null}
+        {!list ? <PhoneRows pose={pose} f={f} words={words} /> : null}
         {/* botón de acción */}
         <rect
           x={-150}
@@ -428,7 +451,9 @@ export const Subject: React.FC<{
   pose?: SubjectPose;
   flip?: boolean;
   glow?: number;
-}> = ({ x, y, s = 1, kind = "phone", pose = "idle", flip, glow = 0 }) => (
+  title?: string;
+  rows?: string[];
+}> = ({ x, y, s = 1, kind = "phone", pose = "idle", flip, glow = 0, title, rows }) => (
   <g transform={`translate(${x},${y}) scale(${(flip ? -s : s)},${s})`}>
     {glow > 0 ? <Halo r={460} k={Math.min(1, glow)} /> : null}
     {kind === "card" ? (
@@ -438,7 +463,7 @@ export const Subject: React.FC<{
     ) : kind === "ring" ? (
       <Ring pose={pose} />
     ) : (
-      <Phone pose={pose} />
+      <Phone pose={pose} title={title} rows={rows} />
     )}
   </g>
 );

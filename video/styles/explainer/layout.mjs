@@ -11,11 +11,80 @@
  */
 export const ITEM_BAND = { top: 560, bottom: 1290 };
 
+/**
+ * Renglón de la lista del celular (T20). El ancho útil es el que queda entre las dos barras de la
+ * fila; la palabra se corta ahí y el componente dibuja con esta misma fuente. Una sola fuente para
+ * el plan y para el dibujo: el plan recorta y el renderer vuelve a recortar, porque un `plan.json`
+ * editado a mano no pasa por la normalización.
+ */
+export const ROW = { maxChars: 16, font: 22, width: 188 };
+
+/** Recorta al ancho disponible en el límite de palabra: cortar por la mitad inventa una palabra. */
+export function cutAtWord(text, cap) {
+  const s = String(text ?? "").trim();
+  if (s.length <= cap) return s;
+  const slice = s.slice(0, cap);
+  const space = slice.lastIndexOf(" ");
+  return space >= cap * 0.4 ? slice.slice(0, space) : slice.trimEnd();
+}
+
+/** La palabra de un renglón, ya recortada al ancho del renglón. */
+export function fitRow(text) {
+  return cutAtWord(text, ROW.maxChars);
+}
+
+/** Palabras que no aportan inicial: «Lo de Moni» es LM, no LDM. */
+const PARTICLES = new Set(["de", "del", "la", "las", "los", "el", "y", "con", "para", "en"]);
+
+/**
+ * Iniciales del sujeto (T21). La miniatura de cada fila llevaba un degradado genérico —la «esfera»
+ * que no dice nada—; con las palabras del guion ya en el plan, la miniatura puede decir a qué
+ * pertenece: las iniciales de hasta dos palabras con contenido.
+ */
+export function subjectInitials(text) {
+  const words = String(text ?? "")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .filter((w) => !PARTICLES.has(w.toLowerCase()));
+  if (!words.length) return "";
+  return words
+    .slice(0, 2)
+    .map((w) => [...w][0].toUpperCase())
+    .join("");
+}
+
 /** Lleva la `y` de un elemento a la banda segura; si no es un número, usa el default. */
-export function safeItemY(y, fallback = 900) {
-  const v = Number(y);
-  if (!Number.isFinite(v)) return fallback;
-  return Math.min(ITEM_BAND.bottom, Math.max(ITEM_BAND.top, v));
+export function safeItemY(y, fallback = 900, band = ITEM_BAND) {
+  const raw = Number.isFinite(Number(y)) ? Number(y) : fallback;
+  return Math.min(band.bottom, Math.max(band.top, raw));
+}
+
+/** Franja del texto cuando la escena también tiene un mockup: arriba, sin tocarlo (T22). */
+export const TEXT_ABOVE_SUBJECT = { top: 190, bottom: 430 };
+
+/** Dónde queda el mockup cuando comparte escena con texto: abajo, dejando la franja de arriba. */
+export const SUBJECT_WITH_TEXT_Y = 1620;
+
+/** Un mockup centrado, sin texto que esquivar. */
+export const SUBJECT_ALONE_Y = 1400;
+
+/** Tipos de elemento que ocupan una línea de texto y por lo tanto necesitan su franja. */
+const TEXT_ITEMS = new Set(["name", "text", "quote", "cite", "bubble"]);
+
+/**
+ * Reparto vertical de una escena del pack explicativo (T22).
+ *
+ * El texto del plan no puede pisar el mockup: si la escena tiene sujeto de interfaz y además texto,
+ * el mockup baja y el texto se queda en la franja de arriba. Si no hay texto, el mockup va centrado
+ * y los elementos numéricos usan la banda de siempre.
+ */
+export function explainerSceneLayout({ items = [], hasSubject = false } = {}) {
+  const hasText = items.some((i) => TEXT_ITEMS.has(i?.t));
+  if (!hasSubject || !hasText) {
+    return { subjectY: SUBJECT_ALONE_Y, band: ITEM_BAND };
+  }
+  return { subjectY: SUBJECT_WITH_TEXT_Y, band: TEXT_ABOVE_SUBJECT };
 }
 
 /**

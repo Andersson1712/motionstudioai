@@ -9,11 +9,14 @@ import { buildPlanPrompt, planIsStale, validatePlan } from "./plan-build.mjs";
 import { DEFAULT_PACK, PACK_NAMES, getPack } from "../packs.mjs";
 import {
   ITEM_BAND,
+  cutAtWord,
+  explainerSceneLayout,
   activeChunkIndex,
   keywordFlags,
   kickerLabel,
   normWord,
   safeItemY,
+  subjectInitials,
 } from "../styles/explainer/layout.mjs";
 
 const duration = 4;
@@ -437,4 +440,132 @@ test("los elementos gráficos del pack explainer se quedan fuera de la banda de 
   assert.equal(safeItemY(1600, 900), ITEM_BAND.bottom);
   assert.equal(safeItemY(200, 900), ITEM_BAND.top);
   assert.equal(safeItemY(1000, 900), 1000);
+});
+
+// T20: los mockups del pack explicativo dejan de dibujar barras de relleno. Las palabras tienen que
+// venir del guion, así que el contrato arranca en el plan: el prompt las pide y la normalización las
+// conserva. Sin esto, `subjects.tsx` sólo podría inventar texto, que es justo lo que S11 prohíbe.
+test("el prompt del pack explicativo pide las palabras reales del mockup", () => {
+  const messages = buildPlanPrompt("Un guion sobre pedir delivery.", 10, "explainer");
+  const prompt = messages.map((m) => m.content).join("\n\n");
+  assert.match(prompt, /"title"/);
+  assert.match(prompt, /"rows"/);
+  assert.match(prompt, /del guion/);
+});
+
+test("el plan del pack explicativo conserva las palabras del mockup", () => {
+  const plan = validatePlan(
+    {
+      keywords: [],
+      scenes: [
+        {
+          from: 0,
+          to: 4,
+          sky: "night",
+          figure: {
+            kind: "phone",
+            pose: "idle",
+            title: "  Pedido  ",
+            rows: ["Milanesa napolitana", "  Lo de Moni  ", "", "fila tres", "fila cuatro", "fila cinco"],
+          },
+        },
+      ],
+    },
+    duration,
+    "explainer",
+  );
+  const f = plan.scenes[0].figures[0];
+  assert.equal(f.title, "Pedido");
+  // «Milanesa napolitana» no entra en el renglón: se corta en la palabra, no por la mitad.
+  assert.deepEqual(f.rows, ["Milanesa", "Lo de Moni", "fila tres", "fila cuatro"]);
+});
+
+test("un renglón que no entra se corta en el límite de palabra, no por la mitad", () => {
+  assert.equal(cutAtWord("Milanesa napolitana", 16), "Milanesa");
+  assert.equal(cutAtWord("Flan casero", 16), "Flan casero");
+  assert.equal(cutAtWord("Napolitana", 16), "Napolitana");
+});
+
+test("un renglón larguísimo se recorta en vez de salirse de la pantalla", () => {
+  const plan = validatePlan(
+    {
+      keywords: [],
+      scenes: [
+        {
+          from: 0,
+          to: 4,
+          sky: "night",
+          figure: { kind: "phone", pose: "idle", rows: ["x".repeat(200)] },
+        },
+      ],
+    },
+    duration,
+    "explainer",
+  );
+  assert.equal(plan.scenes[0].figures[0].rows[0].length, 16);
+});
+
+test("el pack bíblico descarta las palabras de mockup: son personas, no pantallas", () => {
+  const plan = validatePlan(
+    {
+      keywords: [],
+      scenes: [
+        {
+          from: 0,
+          to: 4,
+          sky: "sunset",
+          figure: { kind: "elder", pose: "idle", title: "Pedido", rows: ["Uno"] },
+        },
+      ],
+    },
+    duration,
+  );
+  const f = plan.scenes[0].figures[0];
+  assert.equal(f.title, undefined);
+  assert.equal(f.rows, undefined);
+});
+
+// T22: el texto del plan no puede pisar el mockup. Es geometría, no criterio del modelo: si la escena
+// tiene sujeto de interfaz y texto, el mockup baja y el texto se queda en la franja de arriba.
+test("con mockup y texto, el texto va arriba y el mockup abajo", () => {
+  const l = explainerSceneLayout({ items: [{ t: "name", text: "PEDIDO" }], hasSubject: true });
+  assert.deepEqual(l.band, { top: 190, bottom: 430 });
+  assert.ok(l.subjectY > ITEM_BAND.bottom, "el mockup tiene que despejar la franja del texto");
+  assert.ok(l.subjectY - 880 > l.band.bottom, "el alto del celular no puede invadir el texto");
+});
+
+test("sin texto, o sin mockup, se mantiene el reparto de siempre", () => {
+  assert.deepEqual(explainerSceneLayout({ items: [], hasSubject: true }), {
+    subjectY: 1400,
+    band: ITEM_BAND,
+  });
+  assert.deepEqual(explainerSceneLayout({ items: [{ t: "name", text: "X" }], hasSubject: false }), {
+    subjectY: 1400,
+    band: ITEM_BAND,
+  });
+});
+
+test("un elemento numérico no fuerza el reparto: sólo el texto ocupa franja", () => {
+  const l = explainerSceneLayout({ items: [{ t: "counter", value: "3" }], hasSubject: true });
+  assert.deepEqual(l.band, ITEM_BAND);
+});
+
+// El default de un elemento también es una posición: si la escena cambió de franja, el default no
+// puede quedarse en la de siempre. Sin esto, el titular se dibujaba sobre el mockup aunque el
+// reparto le hubiera dado la franja de arriba.
+test("el default de un elemento también respeta la banda de la escena", () => {
+  assert.equal(safeItemY(undefined, 760, { top: 190, bottom: 430 }), 430);
+  assert.equal(safeItemY(undefined, 100, { top: 190, bottom: 430 }), 190);
+  assert.equal(safeItemY(1200, 760, { top: 190, bottom: 430 }), 430);
+  assert.equal(safeItemY(undefined, 760), 760);
+});
+
+// T21: el sujeto tiene que significar algo. La miniatura de cada fila pasa de degradado genérico a
+// las iniciales de la palabra que etiqueta; las partículas no cuentan.
+test("la miniatura lleva las iniciales de la palabra, sin partículas", () => {
+  assert.equal(subjectInitials("Milanesa"), "M");
+  assert.equal(subjectInitials("Lo de Moni"), "LM");
+  assert.equal(subjectInitials("Empanada de carne"), "EC");
+  assert.equal(subjectInitials("de la"), "");
+  assert.equal(subjectInitials(""), "");
 });
