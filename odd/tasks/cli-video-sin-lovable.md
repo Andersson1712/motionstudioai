@@ -21,6 +21,17 @@ Feature branch: `feat/cli-video-sin-lovable` · Entrega en work-unit commits · 
 - **S6** — Orden de entrega. Respuesta textual: «CLI primero, después el editor».
 - **S7** — El video final es 1080×1920 (9:16) a 30 fps, con audio de voz, subtítulos quemados y SFX
   sintetizados; la duración la determina el audio.
+- **S8** — El pack `explainer` reproduce el diseño de `work/reference-videos/menu4d.mp4`. Pedido textual:
+  «quiero el diseño como el del video menu 4d».
+- **S9** — Nada interrumpe el flujo narrativo con placas de capítulo. Pedido textual: «lo que no me gusta
+  del diseño es la intgerrupcion que segun va mostrando lo de los capitulos eso eliminalo interrumpe con
+  el flñujo». Se eliminan las tarjetas de capítulo.
+- **S10** — Los personajes y las escenas se crean según el guion; no se admiten figuras genéricas.
+  Pedido textual: «las siluetas negras se ven muy genericas se deben de ir creando los personajes y las
+  escenas adecuadas al guion».
+- **S11** — Todo el material tiene enfoque bíblico y transmite armonía y esperanza; ningún elemento ajeno
+  al guion. Pedido textual: «todo es con un enfoque biblico debe trasnmitir armonia esperanza nose por que
+  salia una cancha de futbol en el video».
 
 ## Tasks
 
@@ -39,8 +50,11 @@ Feature branch: `feat/cli-video-sin-lovable` · Entrega en work-unit commits · 
 | T11 | Ampliar el contrato del plan: personajes, decorados y tarjetas de capítulo    | S1, S2     | inline | 612b949 |
 | T12* | Packs de estilo (`packs.mjs`) y pack 2D `cartoon`                          | S1, S2     | inline | 999252f |
 | T14 | Compuerta de revisión antes de gastar CPU en el render (`check`)              | S2         | inline | a928b81 |
-| T15 | Pack `explainer`: estilo explicativo animado                                  | S1, S2     | inline | —      |
-| T16 | `plan` se niega a reutilizar un plan de otro audio                            | S2, S7     | inline | —      |
+| T15 | Pack `explainer` con el diseño de `menu4d` (UI oscura)                            | S1, S2, S8  | inline | —      |
+| T17 | Quitar las tarjetas de capítulo: nada interrumpe el flujo                         | S9          | inline | ea35732 |
+| T18 | Personajes y escenas propios del guion, sin siluetas genéricas                    | S1, S10     | inline | —      |
+| T19 | Tema bíblico: armonía y esperanza, sin elementos ajenos al guion                   | S2, S11     | inline | caf9467 |
+| T16 | `plan` se niega a reutilizar un plan de otro audio                            | S2, S7     | inline | 0998447 |
 
 \* El número de T12 no quedó registrado en este documento cuando se hizo el trabajo; se asigna el
 primero libre. T13 tampoco tiene registro, así que la numeración continúa desde T14.
@@ -209,3 +223,38 @@ referencia, no código nuevo. El código original de la rama es `PlanVideo.tsx`,
   hay que verificar extrayendo frames del MP4. La revisión del MP4 se hizo así, con `ffmpeg` + `tile`.
   **Caveat visual abierto**: las figuras encapuchadas oscuras salen casi sin rasgos (silueta negra con una
   ranura de ojo) y leen como placeholders en las escenas de multitud. El resto del estilo se sostiene.
+- **L25** (cambio de requisito, verbatim) — «ok quiero el diseño como el del video menu 4d ahora lo que no
+  me gusta del diseño es la intgerrupcion que segun va mostrando lo de los capitulos eso eliminalo
+  interrumpe con el flñujo al igual que las siluetas negras se ven muy genericas se deben de ir creando
+  los personajes y las escenas adecuadas al guion todo es con un enfoque biblico debe trasnmitir armonia
+  esperanza nose por que salia una cancha de futbol en el video».
+  Decisión tomada: el estilo de T15 es `menu4d`, y se abre T17 (sin tarjetas de capítulo), T18 (personajes
+  propios del guion) y T19 (tema bíblico, sin elementos ajenos). Afecta a S2, S8, S9, S10 y S11; reabre
+  T15 y obliga a revisar el pack `religion` que produjo el short ya entregado.
+- **L26** (T17 y T19 hechos) — `ea35732` quita las tarjetas de capítulo de punta a punta; en
+  `PlanVideo` se renderizaban **después** de `Captions`, y por eso tapaban los subtítulos.
+  `caf9467` saca el relleno del pack. Diagnóstico de la cancha: no la inventó el modelo, la ofrecía el
+  pack — un decorado llamado `field`, presentado en el prompt solo como «field (campo)», cuyo dibujo es
+  una cancha con línea media y círculo central. El modelo la eligió para «Dios puede cuidarlos
+  dondequiera que estén». Las siluetas negras eran el mismo caso: `shadow` y `crowd` como personajes y el
+  decorado `shadows`, que plantaba cuatro figuras oscuras en los bordes del cuadro. Los dos salieron del
+  pack, del tipo `SetPiece`, del despacho de `PlanVideo` y del kit.
+  El tema ahora es un campo del pack (`themeHint`) que el prompt inyecta como primera regla. Solo lo
+  define `religion`, así que el prompt de `cartoon` queda idéntico: verificado con una comparación
+  diferencial contra la base, no por inspección. Tests: 4 nuevos, 3 en rojo antes del cambio, 28/28 verde.
+  Queda pendiente de T18 el código muerto de `shadow` en `religion.tsx` (`Kind`, `LOOK` y tres ramas):
+  hoy es inalcanzable, pero es la misma estética que el pedido rechaza.
+- **L27** (defecto que encontró la compuerta: corte a negro entre escenas) — el render del short v2 se
+  bloqueó solo con `black-frame: luma 6.2` en el fotograma 480 (16,00 s, justo un borde de escena). El
+  fotograma era negro puro salvo el subtítulo: la escena estaba declarada pero no se dibujaba.
+  Causa: `Wrap` en `PlanVideo.tsx` aplicaba `fade` como opacidad 0→1 en 8 frames y `zoom` como 0→1 en 5,
+  y como las secuencias de escena no se solapan, el primer fotograma de cada transición queda en
+  opacidad 0 sobre fondo negro. Es un defecto de todos los videos, no del plan.
+  Arreglo: la matemática de transición salió a `video/lib/transition.mjs` (módulo puro, testeable con
+  `node:test`) con un piso de opacidad de 0,5 en vez de 0. Se descartó el cross-fade real (extender la
+  secuencia saliente) porque Remotion extrapola y la cámara seguiría moviéndose después del final de la
+  escena, además de acoplar cada escena a tener una predecesora.
+  Verificación: el still del fotograma 480 pasó de YAVG 6,22 a 52,18; la compuerta vuelve a dar «sin
+  problemas»; tests de 28 a 36, todos verdes.
+  Queda anotado que un plan con una escena de luma propia menor a ~16 seguiría rozando el piso de la
+  compuerta a media opacidad: no hay ninguna en este plan y no se tocó la regla.

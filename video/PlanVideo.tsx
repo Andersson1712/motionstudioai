@@ -54,6 +54,7 @@ import {
   Prop,
 } from "./styles/cartoon/cartoon";
 import { Captions } from "./styles/religion/captions";
+import { transitionStyle } from "./lib/transition.mjs";
 import type { Figure, Plan, PlanItem, PlanScene, PlanTransition, SetPiece } from "./plan";
 
 /** Volumen por efecto, igual que en la referencia. */
@@ -92,26 +93,19 @@ const Screen: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   </svg>
 );
 
+/**
+ * Entrada de una escena. La matemática vive en lib/transition.mjs: nunca arranca en opacidad
+ * 0 porque no hay escena debajo (las secuencias no se solapan) y eso daba un fotograma negro.
+ */
 const Wrap: React.FC<{ tr?: PlanTransition; children: React.ReactNode }> = ({ tr, children }) => {
   const f = useCurrentFrame();
-  if (tr === "fade")
-    return (
-      <AbsoluteFill style={{ opacity: interpolate(f, [0, 8], [0, 1], clamp) }}>
-        {children}
-      </AbsoluteFill>
-    );
-  if (tr === "zoom")
-    return (
-      <AbsoluteFill
-        style={{
-          transform: `scale(${interpolate(f, [0, 8], [1.12, 1], clamp)})`,
-          opacity: interpolate(f, [0, 5], [0, 1], clamp),
-        }}
-      >
-        {children}
-      </AbsoluteFill>
-    );
-  return <>{children}</>;
+  const { opacity, scale } = transitionStyle(tr, f);
+  if (opacity === 1 && scale === 1) return <>{children}</>;
+  return (
+    <AbsoluteFill style={{ opacity, transform: scale === 1 ? undefined : `scale(${scale})` }}>
+      {children}
+    </AbsoluteFill>
+  );
 };
 
 /** Un ítem del kit, posicionado como en la referencia. */
