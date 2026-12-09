@@ -32,6 +32,13 @@ Feature branch: `feat/cli-video-sin-lovable` · Entrega en work-unit commits · 
 - **S11** — Todo el material tiene enfoque bíblico y transmite armonía y esperanza; ningún elemento ajeno
   al guion. Pedido textual: «todo es con un enfoque biblico debe trasnmitir armonia esperanza nose por que
   salia una cancha de futbol en el video».
+- **S12** — Cada video lleva una pista musical propia, celestial y nostálgica con esperanza, y esa misma
+  pista acompaña a los videos. Pedido textual: «me gustaria que en el siguiente video me generes una pista
+  entre algo celestial para que pueda acompañar al video y esta sea la pista que acompañe a los videos
+  debe ser entre nostalgica pero con algo de esperanza y celestial».
+- **S13** — El foco es contenido bíblico y el guion lo aporta el usuario; el video se genera a partir de ese
+  guion. Pedido textual: «ahorita nos vamos a centrar en contenido biblico para este tipo donde les pasare
+  el guion y en base a eso se genere el video». Deja en pausa el pack `explainer` (T20-T22), no lo cancela.
 
 ## Tasks
 
@@ -50,7 +57,12 @@ Feature branch: `feat/cli-video-sin-lovable` · Entrega en work-unit commits · 
 | T11 | Ampliar el contrato del plan: personajes, decorados y tarjetas de capítulo    | S1, S2     | inline | 612b949 |
 | T12* | Packs de estilo (`packs.mjs`) y pack 2D `cartoon`                          | S1, S2     | inline | 999252f |
 | T14 | Compuerta de revisión antes de gastar CPU en el render (`check`)              | S2         | inline | a928b81 |
-| T15 | Pack `explainer` con el diseño de `menu4d` (UI oscura)                            | S1, S2, S8  | inline | —      |
+| T15 | Pack `explainer` con el diseño de `menu4d` (UI oscura)                            | S1, S2, S8  | inline | 5e8d760 |
+| T20 | Contenido real dentro de los mockups, no barras de relleno                        | S8, S10     | inline | —      |
+| T21 | Sujeto con significado según el guion (hoy es una esfera genérica)                | S8, S10     | inline | —      |
+| T22 | El texto del plan no puede pisar los mockups                                      | S8          | inline | —      |
+| T23 | Pista celestial propia, por defecto en los videos bíblicos                        | S12         | inline | 40bbb55 |
+| T24 | Aceptar un guion provisto por el usuario en vez de inventarlo                     | S13         | inline | 27613f4 |
 | T17 | Quitar las tarjetas de capítulo: nada interrumpe el flujo                         | S9          | inline | ea35732 |
 | T18 | Personajes y escenas propios del guion, sin siluetas genéricas                    | S1, S10     | inline | —      |
 | T19 | Tema bíblico: armonía y esperanza, sin elementos ajenos al guion                   | S2, S11     | inline | caf9467 |
@@ -258,3 +270,33 @@ referencia, no código nuevo. El código original de la rama es `PlanVideo.tsx`,
   problemas»; tests de 28 a 36, todos verdes.
   Queda anotado que un plan con una escena de luma propia menor a ~16 seguiría rozando el piso de la
   compuerta a media opacidad: no hay ninguna en este plan y no se tocó la regla.
+- **L28** (T15 base hecha, fidelidad pendiente) — `5e8d760` crea el pack `explainer`: cinco cielos,
+  `phone/card/pill/ring` como figuras (el estilo no tiene personajes dibujados: el sujeto es interfaz),
+  y `rows/dashboard/tiles/ticket/stars/toast/badge/cue/qr/bar` como decorados. Los prompts de `religion`
+  y `cartoon` quedan **byte-idénticos**, verificado con comparación diferencial contra la base, y tests
+  de 36 a 49 en verde. La compuerta pasa sobre el smoke (`video/out/explainer-smoke/sheet.jpg`).
+  Revisión visual honesta del smoke: el **lenguaje** está (fondo oscuro con bokeh, mockup con filas,
+  acento naranja, etiqueta de sección, subtítulo con palabra clave), pero **no la fidelidad**. Tres deudas
+  concretas, y la primera es la misma patología de la cancha:
+  1. Todo el texto de los mockups son **barras grises de relleno**. La referencia muestra contenido real
+     («Lo de Moni», «Milanesa napolitana $11.000»); acá hay esqueleto. (T20)
+  2. El «producto» es una **esfera naranja** que no significa nada en un video sobre hijos. Es relleno,
+     otra vez. (T21)
+  3. Los textos del plan pisan los mockups: «CONFIANDO», «DONDEQUIERA», «SUS VIDAS», «CADA ORACIÓN»
+     caen encima de las filas. (T22)
+  Además el guion bíblico sobre un mockup de producto produce un sinsentido semántico: el pack necesita
+  que el sujeto se elija según el tema, no un catálogo fijo.
+- **L29** (T23 y T24 hechos: la pista propia y el guion del usuario) — `40bbb55` crea la pista
+  celestial: `video/lib/music.mjs`, síntesis aditiva determinista (dos corridas, mismo sha256),
+  30,48 s a 44,1 kHz mono, 63 BPM, `Bm(add9) → G(add9) → D(add9) → Asus4` ×2 con la cola de reverb
+  envuelta al inicio para que el loop cierre sin escalón. Pico −3,1 dBFS, RMS −15,8 dBFS, energía sobre
+  4 kHz a −41,8 dB y bajo 80 Hz a −28,3 dB: vive detrás de la voz. El default pasó de literal en
+  `stepPlan` a declaración del pack, así `religion` la usa y `cartoon`/`explainer` conservan `m_night`.
+  Nuevo subcomando `music` para regenerarla.
+  `27613f4` cierra T24: `script --from-file` y `run --from-file` importan el guion del usuario sin
+  reescribirlo (solo espaciado), validan antes de crear nada, y el flujo `--topic` queda igual.
+  Verificado: el mínimo de 25 palabras rechaza sin dejar carpeta ni `script.txt` a medias.
+  **Límite honesto**: la pista no se puede evaluar por medición. Está verificado el espectro, el
+  determinismo, los niveles y que el archivo se resuelve y suena en el mix, pero el carácter estético
+  —si suena celestial o no— lo decide el oído del usuario. Es síntesis aditiva: leído de cerca suena a
+  pad cálido con campanas sintéticas, no a cuerdas y piano reales.

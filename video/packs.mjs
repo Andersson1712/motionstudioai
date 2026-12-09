@@ -4,7 +4,15 @@
  * Cada pack define su paleta conceptual, sus cielos, sus personajes y sus decorados, y el prompt
  * se genera a partir de esto. La IA solo puede elegir lo que el pack declara, así no inventa
  * piezas que no existen.
+ *
+ * Cada pack declara también su lecho musical: el bíblico usa la pista propia del proyecto
+ * (`public/music/celestial.wav`, sintetizada por `lib/music.mjs`), y los otros dos conservan la que
+ * ya tenían. El volumen es siempre bajo, porque el pedal es la voz.
  */
+import { DEFAULT_MUSIC } from "./lib/music.mjs";
+
+/** Lecho que ya usaban los packs no bíblicos: no se toca para no cambiar su audio. */
+const LEGACY_MUSIC = { src: "m_night", vol: 0.06 };
 
 export const PACKS = {
   religion: {
@@ -62,6 +70,7 @@ tomb (tumba), tower, temple, brick (pared de ladrillo), curtain, tally (marcas),
       question: { x: 700, y: 930 },
     },
     figureBox: { x: [220, 860], y: [1300, 1520] },
+    music: DEFAULT_MUSIC,
   },
   cartoon: {
     name: "cartoon",
@@ -86,6 +95,7 @@ Personajes de cabeza grande sobre un fondo simple de cielo, pasto o interior. To
       rainbow: { x: 540, y: 1200 },
     },
     figureBox: { x: [240, 840], y: [1250, 1500] },
+    music: LEGACY_MUSIC,
   },
   /**
    * Explicativo de producto: no hay personas dibujadas. El sujeto es la interfaz (el celular con
@@ -142,6 +152,7 @@ badge (etiqueta corta), cue (flecha que señala), qr (código con esquinas), bar
       bar: { x: 540, y: 1240 },
     },
     figureBox: { x: [200, 880], y: [1250, 1500] },
+    music: LEGACY_MUSIC,
     themeHint: `Tema de producto o servicio contado a través de la interfaz: cada escena muestra en pantalla lo que
   la narración dice en ese momento. Sin personas dibujadas, sin paisajes ilustrados y sin nada ajeno al tema.`,
     kickerHint: `"kicker": etiqueta de sección en mayúsculas, de dos o tres palabras y sin numerar (el número lo pone
