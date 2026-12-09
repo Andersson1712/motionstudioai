@@ -14,7 +14,7 @@
 import React from "react";
 import { interpolate, useCurrentFrame } from "remotion";
 import { Bar, C, Check, easeOut, FONT, Halo, Thumb, usePop, useUid } from "./kit";
-import { ROW, fitRow } from "./layout.mjs";
+import { ROW, fitRow, subjectInitials } from "./layout.mjs";
 
 export type SubjectKind = "phone" | "card" | "pill" | "ring";
 export type SubjectPose =
@@ -60,7 +60,7 @@ const PhoneRows: React.FC<{ pose: Pose; f: number; words: string[] }> = ({ pose,
               stroke={active ? C.orange : "transparent"}
               strokeWidth={3}
             />
-            <Thumb cx={-142} cy={top + 50} r={34} />
+            <Thumb cx={-142} cy={top + 50} r={34} label={subjectInitials(fitRow(words[i]))} />
             {words[i] ? (
               <text
                 x={-92}

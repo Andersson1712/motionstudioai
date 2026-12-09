@@ -33,6 +33,27 @@ export function fitRow(text) {
   return cutAtWord(text, ROW.maxChars);
 }
 
+/** Palabras que no aportan inicial: «Lo de Moni» es LM, no LDM. */
+const PARTICLES = new Set(["de", "del", "la", "las", "los", "el", "y", "con", "para", "en"]);
+
+/**
+ * Iniciales del sujeto (T21). La miniatura de cada fila llevaba un degradado genérico —la «esfera»
+ * que no dice nada—; con las palabras del guion ya en el plan, la miniatura puede decir a qué
+ * pertenece: las iniciales de hasta dos palabras con contenido.
+ */
+export function subjectInitials(text) {
+  const words = String(text ?? "")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .filter((w) => !PARTICLES.has(w.toLowerCase()));
+  if (!words.length) return "";
+  return words
+    .slice(0, 2)
+    .map((w) => [...w][0].toUpperCase())
+    .join("");
+}
+
 /** Lleva la `y` de un elemento a la banda segura; si no es un número, usa el default. */
 export function safeItemY(y, fallback = 900, band = ITEM_BAND) {
   const raw = Number.isFinite(Number(y)) ? Number(y) : fallback;

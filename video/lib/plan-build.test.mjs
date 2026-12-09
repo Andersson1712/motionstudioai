@@ -16,6 +16,7 @@ import {
   kickerLabel,
   normWord,
   safeItemY,
+  subjectInitials,
 } from "../styles/explainer/layout.mjs";
 
 const duration = 4;
@@ -557,4 +558,14 @@ test("el default de un elemento también respeta la banda de la escena", () => {
   assert.equal(safeItemY(undefined, 100, { top: 190, bottom: 430 }), 190);
   assert.equal(safeItemY(1200, 760, { top: 190, bottom: 430 }), 430);
   assert.equal(safeItemY(undefined, 760), 760);
+});
+
+// T21: el sujeto tiene que significar algo. La miniatura de cada fila pasa de degradado genérico a
+// las iniciales de la palabra que etiqueta; las partículas no cuentan.
+test("la miniatura lleva las iniciales de la palabra, sin partículas", () => {
+  assert.equal(subjectInitials("Milanesa"), "M");
+  assert.equal(subjectInitials("Lo de Moni"), "LM");
+  assert.equal(subjectInitials("Empanada de carne"), "EC");
+  assert.equal(subjectInitials("de la"), "");
+  assert.equal(subjectInitials(""), "");
 });
