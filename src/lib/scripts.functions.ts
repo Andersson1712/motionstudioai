@@ -9,7 +9,7 @@ export const generateScript = createServerFn({ method: "POST" })
     mode: String(input?.mode ?? "full_animated"),
   }))
   .handler(async ({ data }) => {
-    const { generateTextWithLovableAi } = await import("./ai/responses.server.ts");
+    const { generateText } = await import("./ai/generate.server.ts");
     const request = getRequest();
 
     const modeHint =
@@ -26,19 +26,29 @@ export const generateScript = createServerFn({ method: "POST" })
         const r = await fetch("https://api.firecrawl.dev/v2/search", {
           method: "POST",
           headers: { Authorization: `Bearer ${fc}`, "Content-Type": "application/json" },
-          body: JSON.stringify({ query: data.idea.slice(0, 200), limit: 6, lang: "es", tbs: "qdr:m" }),
+          body: JSON.stringify({
+            query: data.idea.slice(0, 200),
+            limit: 6,
+            lang: "es",
+            tbs: "qdr:m",
+          }),
         });
         const j = (await r.json().catch(() => null)) as { data?: unknown } | null;
         const raw = j?.data;
-        const items = (Array.isArray(raw) ? raw : ((raw as { web?: unknown[] } | undefined)?.web ?? [])) as { title?: string; description?: string; url?: string }[];
+        const items = (
+          Array.isArray(raw) ? raw : ((raw as { web?: unknown[] } | undefined)?.web ?? [])
+        ) as { title?: string; description?: string; url?: string }[];
         if (!r.ok) console.error("Firecrawl", r.status, JSON.stringify(j).slice(0, 300));
-        research = items.slice(0, 6).map((it, i) => `${i + 1}. ${it.title ?? ""} — ${it.description ?? ""} (${it.url ?? ""})`).join("\n");
+        research = items
+          .slice(0, 6)
+          .map((it, i) => `${i + 1}. ${it.title ?? ""} — ${it.description ?? ""} (${it.url ?? ""})`)
+          .join("\n");
       } catch (e) {
         console.error("Firecrawl", e);
       }
     }
 
-    const script = await generateTextWithLovableAi(
+    const script = await generateText(
       request,
       [
         {

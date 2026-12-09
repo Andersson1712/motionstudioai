@@ -13,18 +13,20 @@ const SCHEMA = {
 /** Genera la composición HyperFrames (HTML + CSS @keyframes) de una escena. */
 export const generateHyperframe = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { text: string; layout: string; seconds: number; theme: Record<string, string> }) => ({
-    text: String(input?.text ?? "").slice(0, 400),
-    layout: String(input?.layout ?? "HookTitle").slice(0, 40),
-    seconds: Math.min(60, Math.max(1, Number(input?.seconds) || 4)),
-    theme: {
-      primary: String(input?.theme?.["primaryColor"] ?? "#C6F432").slice(0, 20),
-      accent: String(input?.theme?.["accentColor"] ?? "#FF6B3D").slice(0, 20),
-      bg: String(input?.theme?.["backgroundColor"] ?? "#111318").slice(0, 20),
-    },
-  }))
+  .inputValidator(
+    (input: { text: string; layout: string; seconds: number; theme: Record<string, string> }) => ({
+      text: String(input?.text ?? "").slice(0, 400),
+      layout: String(input?.layout ?? "HookTitle").slice(0, 40),
+      seconds: Math.min(60, Math.max(1, Number(input?.seconds) || 4)),
+      theme: {
+        primary: String(input?.theme?.["primaryColor"] ?? "#C6F432").slice(0, 20),
+        accent: String(input?.theme?.["accentColor"] ?? "#FF6B3D").slice(0, 20),
+        bg: String(input?.theme?.["backgroundColor"] ?? "#111318").slice(0, 20),
+      },
+    }),
+  )
   .handler(async ({ data }) => {
-    const { generateObjectWithLovableAi } = await import("./ai/responses.server.ts");
+    const { generateObject } = await import("./ai/generate.server.ts");
     const instructions = [
       "Eres un diseñador de motion graphics. Escribes composiciones HyperFrames: HTML + <style> con CSS @keyframes.",
       "Lienzo fijo 1080x1920 px (vertical). Usa position:absolute y px. Fondo transparente o degradados con los colores de marca.",
@@ -37,9 +39,14 @@ export const generateHyperframe = createServerFn({ method: "POST" })
     ].join("\n");
     let lastErr = "";
     for (let attempt = 0; attempt < 2; attempt++) {
-      const out = await generateObjectWithLovableAi<{ html: string }>(
+      const out = await generateObject<{ html: string }>(
         getRequest(),
-        [{ role: "user", content: `Tipo de escena: ${data.layout}\nTexto: ${data.text}${lastErr ? `\nEl intento anterior falló: ${lastErr}` : ""}` }],
+        [
+          {
+            role: "user",
+            content: `Tipo de escena: ${data.layout}\nTexto: ${data.text}${lastErr ? `\nEl intento anterior falló: ${lastErr}` : ""}`,
+          },
+        ],
         instructions,
         SCHEMA,
       );
