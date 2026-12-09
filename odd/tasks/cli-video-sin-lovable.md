@@ -50,7 +50,10 @@ Feature branch: `feat/cli-video-sin-lovable` · Entrega en work-unit commits · 
 | T11 | Ampliar el contrato del plan: personajes, decorados y tarjetas de capítulo    | S1, S2     | inline | 612b949 |
 | T12* | Packs de estilo (`packs.mjs`) y pack 2D `cartoon`                          | S1, S2     | inline | 999252f |
 | T14 | Compuerta de revisión antes de gastar CPU en el render (`check`)              | S2         | inline | a928b81 |
-| T15 | Pack `explainer` con el diseño de `menu4d` (UI oscura)                            | S1, S2, S8  | inline | —      |
+| T15 | Pack `explainer` con el diseño de `menu4d` (UI oscura)                            | S1, S2, S8  | inline | 5e8d760 |
+| T20 | Contenido real dentro de los mockups, no barras de relleno                        | S8, S10     | inline | —      |
+| T21 | Sujeto con significado según el guion (hoy es una esfera genérica)                | S8, S10     | inline | —      |
+| T22 | El texto del plan no puede pisar los mockups                                      | S8          | inline | —      |
 | T17 | Quitar las tarjetas de capítulo: nada interrumpe el flujo                         | S9          | inline | ea35732 |
 | T18 | Personajes y escenas propios del guion, sin siluetas genéricas                    | S1, S10     | inline | —      |
 | T19 | Tema bíblico: armonía y esperanza, sin elementos ajenos al guion                   | S2, S11     | inline | caf9467 |
@@ -258,3 +261,19 @@ referencia, no código nuevo. El código original de la rama es `PlanVideo.tsx`,
   problemas»; tests de 28 a 36, todos verdes.
   Queda anotado que un plan con una escena de luma propia menor a ~16 seguiría rozando el piso de la
   compuerta a media opacidad: no hay ninguna en este plan y no se tocó la regla.
+- **L28** (T15 base hecha, fidelidad pendiente) — `5e8d760` crea el pack `explainer`: cinco cielos,
+  `phone/card/pill/ring` como figuras (el estilo no tiene personajes dibujados: el sujeto es interfaz),
+  y `rows/dashboard/tiles/ticket/stars/toast/badge/cue/qr/bar` como decorados. Los prompts de `religion`
+  y `cartoon` quedan **byte-idénticos**, verificado con comparación diferencial contra la base, y tests
+  de 36 a 49 en verde. La compuerta pasa sobre el smoke (`video/out/explainer-smoke/sheet.jpg`).
+  Revisión visual honesta del smoke: el **lenguaje** está (fondo oscuro con bokeh, mockup con filas,
+  acento naranja, etiqueta de sección, subtítulo con palabra clave), pero **no la fidelidad**. Tres deudas
+  concretas, y la primera es la misma patología de la cancha:
+  1. Todo el texto de los mockups son **barras grises de relleno**. La referencia muestra contenido real
+     («Lo de Moni», «Milanesa napolitana $11.000»); acá hay esqueleto. (T20)
+  2. El «producto» es una **esfera naranja** que no significa nada en un video sobre hijos. Es relleno,
+     otra vez. (T21)
+  3. Los textos del plan pisan los mockups: «CONFIANDO», «DONDEQUIERA», «SUS VIDAS», «CADA ORACIÓN»
+     caen encima de las filas. (T22)
+  Además el guion bíblico sobre un mockup de producto produce un sinsentido semántico: el pack necesita
+  que el sujeto se elija según el tema, no un catálogo fijo.
